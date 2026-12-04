@@ -1,0 +1,6 @@
+# Weights & Biases mirroring is optional and off by default (assumption A12).
+wandb:
+  enabled: false
+  mode: offline
+  project: ${oc.env:WANDB_PROJECT,dygssl-bench}
+  entity: ${oc.env:WANDB_ENTITY,null}

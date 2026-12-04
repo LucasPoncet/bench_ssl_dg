@@ -1,0 +1,4 @@
+# Evaluation protocol (assumption A9): linear_probing | fine_tuning.
+# label_fraction < 1 gives the low-label regime.
+protocol: linear_probing
+label_fraction: 1.0

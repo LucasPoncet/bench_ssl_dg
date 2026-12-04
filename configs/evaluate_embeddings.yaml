@@ -1,0 +1,22 @@
+# Evaluation of a pretrained backbone on a downstream task (scripts/evaluate_embeddings.py).
+#   uv run python scripts/evaluate_embeddings.py pretraining_run=runs/... task=node_classification readout_head=linear
+defaults:
+  - task: ???
+  - readout_head: ???
+  - evaluation: default
+  - split: ???
+  - logging: default
+  - _self_
+
+experiment_name: default
+seed: 0
+device: cpu
+pretraining_run: ???    # path of the pretraining run folder; recorded in run_info.json
+data_root: ${oc.env:DATA_ROOT,data}
+runs_root: ${oc.env:RUNS_ROOT,runs}
+metrics: []             # METRIC_REGISTRY names, e.g. [accuracy, macro_f1]
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local settings
+.env
+
+# Experiment outputs and data (see runs/README.md and data/README.md)
+runs/*
+!runs/README.md
+data/*
+!data/README.md
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+
+# Weights & Biases and Hydra default output folders
+wandb/
+outputs/
+multirun/
+
+# Notebooks: checkpoints (outputs must be cleared before committing)
+.ipynb_checkpoints/
+
+# Slurm logs
+slurm-*.out
+slurm/logs/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

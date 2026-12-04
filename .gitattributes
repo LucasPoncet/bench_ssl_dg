@@ -1,0 +1,3 @@
+# Normalise line endings to LF so shell and sbatch scripts run on Linux clusters.
+* text=auto eol=lf
+*.png binary

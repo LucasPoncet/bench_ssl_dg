@@ -1,0 +1,32 @@
+# SSL pretraining of a backbone (scripts/pretrain_ssl.py).
+# Groups without a default (???) must be chosen on the command line, e.g.
+#   uv run python scripts/pretrain_ssl.py dataset=reddit backbone=per_snapshot_gcn ssl_objective=cldg
+defaults:
+  - dataset: ???
+  - input_transform: ???
+  - backbone: ???
+  - augmentation: ???
+  - ssl_objective: ???
+  - split: ???
+  - logging: default
+  - _self_
+
+experiment_name: default
+seed: 0
+device: cpu
+data_root: ${oc.env:DATA_ROOT,data}
+runs_root: ${oc.env:RUNS_ROOT,runs}
+
+training:
+  num_epochs: 100
+  learning_rate: 0.001
+
+diagnostics:
+  names: []             # DIAGNOSTIC_REGISTRY names, e.g. [rankme, lidar]
+  every_n_epochs: 1
+
+# The run folder (docs/contributing.md, A.6) replaces Hydra's own output folders.
+hydra:
+  output_subdir: null
+  run:
+    dir: .
