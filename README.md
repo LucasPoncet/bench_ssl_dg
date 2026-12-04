@@ -50,7 +50,6 @@ Linux / macOS:
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv sync --extra cpu            # or --extra cu126 / --extra cu128
-uv run pre-commit install
 uv run python scripts/check_environment.py
 ```
 
@@ -59,7 +58,6 @@ Windows (PowerShell):
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 uv sync --extra cpu            # or --extra cu126 / --extra cu128
-uv run pre-commit install
 uv run python scripts/check_environment.py
 ```
 

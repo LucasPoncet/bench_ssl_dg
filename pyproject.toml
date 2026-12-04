@@ -20,7 +20,7 @@ cu126 = ["torch==2.11.0"]
 cu128 = ["torch==2.11.0"]
 
 [dependency-groups]
-dev = ["pytest", "ruff", "pre-commit"]
+dev = ["pytest", "ruff"]
 
 [build-system]
 requires = ["uv_build>=0.9.5,<0.10.0"]
@@ -54,6 +54,7 @@ explicit = true
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["SCAFFOLD_INSTRUCTIONS.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "N", "D"]

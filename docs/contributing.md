@@ -104,7 +104,7 @@ runs/<experiment_name>/<YYYY-MM-DD_HH-MM-SS>_<dataset>_<backbone>_<ssl_objective
 - `main` is protected: no direct pushes.
 - Branch names follow `<firstname>/<short-topic>`, e.g. `lucas/cldg-objective`.
 - Commit messages are in the imperative and say what and why: `Add CLDG objective (temporal-view contrastive)`.
-- `pre-commit` runs `ruff check --fix` and `ruff format` before every commit.
+- Run `uv run ruff check --fix .` and `uv run ruff format .` before committing (CI checks both).
 - Never commit `runs/`, `data/`, checkpoints, `.env`, W&B folders, or notebook outputs.
 
 ### Review checklist (the reviewer ticks it in the PR)
