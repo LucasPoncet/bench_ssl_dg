@@ -1,0 +1,6 @@
+name: stdgl
+output: shift               # shift (STDGL-s, main variant) | consistency (STDGL-c) | both (sum)
+hidden_dim: 128             # first local connectivity layer
+embedding_dim: 128
+subgraph_size: 64           # M: nodes per sub-graph of the global encoder (node i -> i // M)
+edge_channels: 32           # cross-shaped edge convolution kernels (not given in the paper)

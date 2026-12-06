@@ -1,0 +1,5 @@
+name: stdgl
+tolerance: 1.0              # margin beta of the temporal disentangling loss (not in the paper)
+reconstruction_weight: 0.01 # lambda_rec (paper)
+discrepancy_weight: 0.05    # lambda_d (paper)
+num_discrepancy_nodes: 256  # adjacency rows sampled per snapshot pair for the discrepancy loss

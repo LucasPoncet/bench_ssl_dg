@@ -1,0 +1,10 @@
+# @package _global_
+# Preset for scripts/pretrain_ssl.py: the full STDGL run above, shrunk to a 1-minute smoke test.
+#   uv run python scripts/pretrain_ssl.py +experiment=pretrain_stdgl_mooc_smoke
+defaults:
+  - /experiment/pretrain_stdgl_mooc
+
+experiment_name: smoke
+training:
+  num_epochs: 3
+  steps_per_epoch: 3

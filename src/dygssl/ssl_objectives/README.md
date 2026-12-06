@@ -62,7 +62,7 @@ Does not go here:
 | `sg_jepa` | SG-JEPA, 2026 | jepa; discrete_time |
 | `dyg_wm` | DyG-WM, arXiv 2026 | jepa; discrete_time |
 | `pt_dgnn` | PT-DGNN, Neurocomputing 2022 | optional, later; generative; continuous_time |
-| `stdgl` | STDGL, WSDM 2024 | optional, later; contrastive; discrete_time |
+| `stdgl` | STDGL (Liu et al.), WSDM 2024 | contrastive; discrete_time; `compatible_backbones = ("stdgl",)` |
 | `s2t` | S2T, TNNLS 2024 | optional, later; contrastive; continuous_time |
 | `dvgmae` | DVGMAE, TNNLS 2025 | optional, later; generative |
 | `world_as_graph` | World-as-Graph, 2026 | optional, later; jepa |
