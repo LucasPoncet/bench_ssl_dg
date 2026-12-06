@@ -2,3 +2,6 @@
 # label_fraction < 1 gives the low-label regime.
 protocol: linear_probing
 label_fraction: 1.0
+num_epochs: 300             # full-batch epochs of the readout head
+learning_rate: 0.01
+weight_decay: 0.0001

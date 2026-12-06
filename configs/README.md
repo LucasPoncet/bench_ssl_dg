@@ -10,6 +10,8 @@ None.
 Goes here:
 - One folder per config group; one YAML per component.
 - `data_root`/`runs_root` read `DATA_ROOT`/`RUNS_ROOT` via `${oc.env:...}`.
+- `experiment/`: presets, one per script and experiment, that fill the `???` groups and set
+  keys (`# @package _global_`), selected with `+experiment=<name>`. Not a plug-in group.
 
 Does not go here:
 - Outputs (Hydra's own output folders are disabled; run folders are written by `run_tracking/`).
@@ -17,3 +19,8 @@ Does not go here:
 
 ## How to add one
 Add a group only together with a new plug-in type (team decision).
+
+Add an experiment preset freely: `configs/experiment/<script>_<experiment>.yaml`. It starts with
+`# @package _global_`, picks components with `defaults: - override /<group>: <name>`, then sets
+keys. A preset can extend another (`defaults: - /experiment/<other>`). Command-line overrides
+written after `+experiment=...` still win.

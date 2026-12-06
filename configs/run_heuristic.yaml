@@ -1,18 +1,19 @@
 # Heuristic baseline on a downstream task, without pretraining (scripts/run_heuristic.py).
-#   uv run python scripts/run_heuristic.py dataset=reddit task=node_classification heuristic=copy_last_label
+#   uv run python scripts/run_heuristic.py dataset=mooc task=node_classification heuristic=copy_last_label split=fractions_70_10_20
 defaults:
   - dataset: ???
   - task: ???
   - heuristic: ???
   - split: ???
   - logging: default
+  - override hydra/job_logging: disabled   # no .log file in the working directory
   - _self_
 
 experiment_name: default
 seed: 0
 data_root: ${oc.env:DATA_ROOT,data}
 runs_root: ${oc.env:RUNS_ROOT,runs}
-metrics: []             # METRIC_REGISTRY names
+metrics: [auroc, auprc] # METRIC_REGISTRY names
 
 hydra:
   output_subdir: null

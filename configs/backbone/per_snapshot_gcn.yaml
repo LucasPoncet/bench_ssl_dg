@@ -1,0 +1,3 @@
+name: per_snapshot_gcn
+hidden_dim: 128
+embedding_dim: 128

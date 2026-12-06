@@ -44,4 +44,5 @@ Does not go here:
 |---|---|---|
 | `feature_only_mlp` | - | ignores edges |
 | `per_snapshot_gcn` | - | static GNN applied to each snapshot independently |
+| `delos` | DELOS (OPIS team, in preparation) | inner encoder + DELOS predictor; `output: forecast` (t+1) or `encoder` |
 | `(to decide)` | - | dynamic backbone(s) shared across methods: needs team decision |

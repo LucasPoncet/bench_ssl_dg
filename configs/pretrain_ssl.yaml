@@ -1,14 +1,15 @@
 # SSL pretraining of a backbone (scripts/pretrain_ssl.py).
 # Groups without a default (???) must be chosen on the command line, e.g.
-#   uv run python scripts/pretrain_ssl.py dataset=reddit backbone=per_snapshot_gcn ssl_objective=cldg
+#   uv run python scripts/pretrain_ssl.py dataset=mooc input_transform=identity backbone=delos ssl_objective=delos split=fractions_70_10_20
 defaults:
   - dataset: ???
   - input_transform: ???
   - backbone: ???
-  - augmentation: ???
+  - augmentation: null    # set when the objective uses a shared augmentation
   - ssl_objective: ???
   - split: ???
   - logging: default
+  - override hydra/job_logging: disabled   # no .log file in the working directory
   - _self_
 
 experiment_name: default
@@ -19,10 +20,13 @@ runs_root: ${oc.env:RUNS_ROOT,runs}
 
 training:
   num_epochs: 100
-  learning_rate: 0.001
+  steps_per_epoch: 20
+  learning_rate: 0.0005
+  early_stopping_patience: 20
+  validation_context_snapshots: 3   # training snapshots prepended to the validation graph
 
 diagnostics:
-  names: []             # DIAGNOSTIC_REGISTRY names, e.g. [rankme, lidar]
+  names: [rankme]       # DIAGNOSTIC_REGISTRY names, e.g. [rankme, lidar]
   every_n_epochs: 1
 
 # The run folder (docs/contributing.md, A.6) replaces Hydra's own output folders.

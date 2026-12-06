@@ -1,0 +1,11 @@
+# @package _global_
+# Preset for scripts/evaluate_embeddings.py: linear probe of next-bin dropout (MOOC labels).
+# Dataset, split and backbone come from the pretraining run.
+#   uv run python scripts/evaluate_embeddings.py +experiment=probe_dropout pretraining_run=<folder> evaluation.label_fraction=0.1
+defaults:
+  - override /task: node_classification
+  - override /readout_head: linear
+
+experiment_name: delos_mooc
+device: cuda
+metrics: [auroc, auprc]

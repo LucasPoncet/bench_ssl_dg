@@ -16,11 +16,11 @@ How to use: see docs/contributing.md, section A.8.
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
 | INF-01 | dynamic graph container | `dynamic_graph.py`: GraphSnapshot, DynamicGraph, validation | | todo | | scaffolded with tests; review |
-| INF-02 | temporal split | `split_snapshots_by_period` in `temporal_split.py`; unskip `tests/unit/test_temporal_split.py` | | todo | |  |
-| INF-03 | pretraining loop | `training/pretraining_loop.py` + `scripts/pretrain_ssl.py` | | todo | |  |
-| INF-04 | linear probing | `evaluation/linear_probing.py` | | todo | |  |
+| INF-02 | temporal split | `split_snapshots_by_period` in `temporal_split.py`; unskip `tests/unit/test_temporal_split.py` | LP | in review | | DELOS reference pipeline |
+| INF-03 | pretraining loop | `training/pretraining_loop.py` + `scripts/pretrain_ssl.py` | LP | in review | | DELOS reference pipeline |
+| INF-04 | linear probing | `evaluation/linear_probing.py` | LP | in review | | DELOS reference pipeline |
 | INF-05 | fine-tuning | `evaluation/fine_tuning.py` | | todo | |  |
-| INF-06 | label subsampling | `evaluation/label_subsampling.py` (low-label regime) | | todo | |  |
+| INF-06 | label subsampling | `evaluation/label_subsampling.py` (low-label regime) | LP | in review | | DELOS reference pipeline |
 | INF-07 | run folder | `run_tracking/run_folder.py` (A.6) | | todo | | scaffolded with tests; review |
 | INF-08 | W&B mirror | `run_tracking/wandb_mirror.py` (optional, off by default) | | todo | |  |
 | INF-09 | aggregate results | `scripts/aggregate_results.py`: all metrics.json into one table | | todo | |  |
@@ -37,7 +37,7 @@ How to use: see docs/contributing.md, section A.8.
 |---|---|---|---|---|---|---|
 | DAT-01 | `reddit` | label: user banned (state); 30 snapshots | | todo | |  |
 | DAT-02 | `wikipedia` | label: user banned (state); 30 snapshots | | todo | |  |
-| DAT-03 | `mooc` | label: student dropout (state); 30 snapshots | | todo | |  |
+| DAT-03 | `mooc` | label: student dropout (state); 30 snapshots | LP | in review | | DELOS reference pipeline |
 | DAT-04 | `nyc_taxi` | label: zone congested; hourly | | todo | |  |
 | DAT-05 | `bts_flights` | label: airport delayed; daily | | todo | |  |
 | DAT-06 | `music` | label: dominant genre (5 classes); monthly | | todo | |  |
@@ -55,7 +55,7 @@ How to use: see docs/contributing.md, section A.8.
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| INP-01 | `identity` | returns the graph unchanged | | todo | |  |
+| INP-01 | `identity` | returns the graph unchanged | LP | in review | | DELOS reference pipeline |
 | INP-02 | `last_snapshot` | keeps only the last snapshot (static baselines) | | todo | |  |
 | INP-03 | `aggregated_snapshot` | merges all snapshots (static baselines) | | todo | |  |
 | INP-04 | `temporal_shuffle` | control: destroys temporal order | | todo | |  |
@@ -66,8 +66,9 @@ How to use: see docs/contributing.md, section A.8.
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
 | BCK-01 | `feature_only_mlp` | ignores edges | | todo | |  |
-| BCK-02 | `per_snapshot_gcn` | static GNN applied to each snapshot independently | | todo | |  |
+| BCK-02 | `per_snapshot_gcn` | static GNN applied to each snapshot independently | LP | in review | | DELOS reference pipeline |
 | BCK-03 | shared dynamic backbone(s) | dynamic backbone(s) shared across methods (to decide, A18) | | blocked | | needs team decision |
+| BCK-04 | `delos` | inner encoder + DELOS predictor; outputs the t+1 forecast (or the encoder latents) | LP | in review | | DELOS reference pipeline |
 
 ## SSL objectives
 
@@ -91,12 +92,13 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-16 | `s2t` | S2T (TNNLS 2024); contrastive; continuous_time | | todo | | optional, later |
 | SSL-17 | `dvgmae` | DVGMAE (TNNLS 2025); generative | | todo | | optional, later |
 | SSL-18 | `world_as_graph` | World-as-Graph (2026); jepa | | todo | | optional, later |
+| SSL-19 | `delos` | DELOS (OPIS team, in preparation); jepa; discrete_time; backbone `delos` only | LP | in review | | DELOS reference pipeline |
 
 ## Downstream tasks
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| TSK-01 | `node_classification` | dynamic: label at `t+1`; subsets `label_switch`, `unseen_node` | | todo | |  |
+| TSK-01 | `node_classification` | dynamic: label at `t+1`; subsets `label_switch`, `unseen_node` | LP | in review | | DELOS reference pipeline |
 | TSK-02 | `link_prediction` | will edge `(i, j)` exist at `t+1`; negative sampling `random | historical | inductive` | | todo | |  |
 | TSK-03 | `forecasting` | future `node_values` | | todo | | depends on DAT-09 (forecasting datasets) |
 
@@ -104,14 +106,14 @@ How to use: see docs/contributing.md, section A.8.
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| RDH-01 | `linear` | linear readout | | todo | |  |
+| RDH-01 | `linear` | linear readout | LP | in review | | DELOS reference pipeline |
 | RDH-02 | `mlp` | MLP readout | | todo | |  |
 
 ## Heuristics
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| HEU-01 | `copy_last_label` | node classification; the persistence floor | | todo | |  |
+| HEU-01 | `copy_last_label` | node classification; the persistence floor | LP | in review | | DELOS reference pipeline |
 | HEU-02 | `edgebank` | link prediction | | todo | |  |
 | HEU-03 | `last_value` | forecasting | | todo | |  |
 
@@ -121,8 +123,8 @@ How to use: see docs/contributing.md, section A.8.
 |---|---|---|---|---|---|---|
 | MET-01 | `accuracy` | classification | | todo | |  |
 | MET-02 | `macro_f1` | classification | | todo | |  |
-| MET-03 | `auroc` | classification | | todo | |  |
-| MET-04 | `auprc` | classification | | todo | |  |
+| MET-03 | `auroc` | classification | LP | in review | | DELOS reference pipeline |
+| MET-04 | `auprc` | classification | LP | in review | | DELOS reference pipeline |
 | MET-05 | `mae` | regression | | todo | |  |
 | MET-06 | `rmse` | regression | | todo | |  |
 
@@ -130,7 +132,7 @@ How to use: see docs/contributing.md, section A.8.
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| DIA-01 | `rankme` | effective rank (Garrido et al. 2023) | | todo | |  |
+| DIA-01 | `rankme` | effective rank (Garrido et al. 2023) | LP | in review | | DELOS reference pipeline |
 | DIA-02 | `lidar` | LiDAR (Thilak et al., ICLR 2024) | | todo | |  |
 | DIA-03 | `temporal_smoothness` | temporal smoothness of embeddings (definition to decide) | | blocked | | needs team decision |
 

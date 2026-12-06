@@ -1,0 +1,2 @@
+name: mooc
+num_bins: 30           # equal-width time bins, as in the DELOS repository

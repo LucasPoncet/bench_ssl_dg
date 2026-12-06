@@ -54,7 +54,6 @@ explicit = true
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["SCAFFOLD_INSTRUCTIONS.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "N", "D"]

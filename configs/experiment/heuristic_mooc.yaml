@@ -1,0 +1,11 @@
+# @package _global_
+# Preset for scripts/run_heuristic.py: the copy-last-label floor on MOOC dropout.
+#   uv run python scripts/run_heuristic.py +experiment=heuristic_mooc
+defaults:
+  - override /dataset: mooc
+  - override /task: node_classification
+  - override /heuristic: copy_last_label
+  - override /split: fractions_70_10_20
+
+experiment_name: delos_mooc
+metrics: [auroc, auprc]

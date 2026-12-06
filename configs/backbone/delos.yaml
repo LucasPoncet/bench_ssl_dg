@@ -1,0 +1,10 @@
+name: delos
+encoder: per_snapshot_gcn   # inner encoder (BACKBONE_REGISTRY name, default settings)
+output: forecast            # forecast (predictor, t -> t+1) | encoder (inner encoder latents)
+history_size: 3
+num_preds: 1
+depth: 4
+heads: 4
+mlp_dim: 512
+dropout: 0.1
+window_batch_size: 8        # memory knob of the forward pass only

@@ -38,3 +38,7 @@ slurm/logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local clones of collaborators' repos (not ours to commit)
+delos/
+example/

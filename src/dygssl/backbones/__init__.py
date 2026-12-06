@@ -1,1 +1,3 @@
 """Backbones (encoders). Import each backbone module here so that it registers."""
+
+from dygssl.backbones import delos, per_snapshot_gcn  # noqa: F401

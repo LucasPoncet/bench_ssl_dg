@@ -54,12 +54,16 @@ class SSLObjective(Protocol):
           parameters.
         - `taxonomy` is filled.
         - All randomness (e.g. augmentations) comes from `generator`.
+        - It is only paired with backbones listed in `compatible_backbones` (None = any).
 
     Attributes:
         taxonomy: Where the method sits in the survey taxonomy.
+        compatible_backbones: BACKBONE_REGISTRY names the objective works with, or None if it
+            works with any backbone (e.g. a method whose predictor is part of its own backbone).
     """
 
     taxonomy: SSLMethodTaxonomy
+    compatible_backbones: tuple[str, ...] | None
 
     def compute_loss(
         self, backbone: DynamicGraphBackbone, graph: DynamicGraph, generator: torch.Generator

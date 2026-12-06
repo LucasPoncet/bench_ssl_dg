@@ -1,0 +1,3 @@
+# Fractions of the snapshots, in time order; the rest is the test period.
+train_fraction: 0.7
+val_fraction: 0.1

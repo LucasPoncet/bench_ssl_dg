@@ -1,0 +1,4 @@
+name: delos
+num_masked_nodes: 10
+windows_per_step: 8         # her batch size
+ema_momentum: 0.996

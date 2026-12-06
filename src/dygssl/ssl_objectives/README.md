@@ -9,6 +9,7 @@ Protocol: `SSLObjective` in `protocol.py`; registry: `SSL_OBJECTIVE_REGISTRY` in
 ```python
 class SSLObjective(Protocol):  # implementations subclass torch.nn.Module
     taxonomy: SSLMethodTaxonomy
+    compatible_backbones: tuple[str, ...] | None
 
     def compute_loss(
         self, backbone: DynamicGraphBackbone, graph: DynamicGraph, generator: torch.Generator
@@ -21,9 +22,10 @@ Invariants:
 - `taxonomy` filled (family, native graph type, view/target construction, collapse prevention, paper).
 - Owns its projection heads, predictors and target encoders; takes the backbone as argument (A18).
 - Sees only training-period snapshots (A.5.2, A19).
+- Paired only with the backbones in `compatible_backbones` (`None` = any); `scripts/pretrain_ssl.py` refuses other pairs.
 - The module docstring cites the paper, links the reference code, and lists `Deviations from the paper:`.
 
-Construction rule used by the contract test: `cls(embedding_dim=backbone.embedding_dim)`, paired with every registered backbone.
+Construction rule used by the contract test: `cls(embedding_dim=backbone.embedding_dim)`, paired with every compatible registered backbone.
 
 ## What goes here / what does not
 Goes here:
@@ -64,3 +66,4 @@ Does not go here:
 | `s2t` | S2T, TNNLS 2024 | optional, later; contrastive; continuous_time |
 | `dvgmae` | DVGMAE, TNNLS 2025 | optional, later; generative |
 | `world_as_graph` | World-as-Graph, 2026 | optional, later; jepa |
+| `delos` | DELOS (OPIS team, in preparation) | jepa; discrete_time; `compatible_backbones = ("delos",)` |
