@@ -1,0 +1,14 @@
+# @package _global_
+# Preset for scripts/pretrain_ssl.py: STDGL pretraining on MOOC (full run, for the cluster).
+#   uv run python scripts/pretrain_ssl.py +experiment=pretrain_stdgl_mooc
+# Any key can still be overridden after it, e.g. seed=1 device=cpu.
+# STDGL-c / STDGL-both come from the same checkpoint: backbone_overrides={output: consistency}.
+defaults:
+  - override /dataset: mooc
+  - override /input_transform: identity
+  - override /backbone: stdgl
+  - override /ssl_objective: stdgl
+  - override /split: fractions_70_10_20
+
+experiment_name: stdgl_mooc
+device: cuda

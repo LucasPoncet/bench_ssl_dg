@@ -45,4 +45,5 @@ Does not go here:
 | `feature_only_mlp` | - | ignores edges |
 | `per_snapshot_gcn` | - | static GNN applied to each snapshot independently |
 | `delos` | DELOS (OPIS team, in preparation) | inner encoder + DELOS predictor; `output: forecast` (t+1) or `encoder` |
+| `stdgl` | STDGL (Liu et al., WSDM 2024) | shift + consistency temporal-aware encoders (local GCN recurrence + global edge convolution); `output: shift` (STDGL-s), `consistency` or `both` |
 | `(to decide)` | - | dynamic backbone(s) shared across methods: needs team decision |

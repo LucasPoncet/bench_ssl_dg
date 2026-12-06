@@ -10,6 +10,7 @@ dist/
 
 # Secrets and local settings
 .env
+git.tex
 
 # Experiment outputs and data (see runs/README.md and data/README.md)
 runs/*

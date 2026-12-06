@@ -69,6 +69,7 @@ How to use: see docs/contributing.md, section A.8.
 | BCK-02 | `per_snapshot_gcn` | static GNN applied to each snapshot independently | LP | in review | | DELOS reference pipeline |
 | BCK-03 | shared dynamic backbone(s) | dynamic backbone(s) shared across methods (to decide, A18) | | blocked | | needs team decision |
 | BCK-04 | `delos` | inner encoder + DELOS predictor; outputs the t+1 forecast (or the encoder latents) | LP | in review | | DELOS reference pipeline |
+| BCK-05 | `stdgl` | STDGL shift + consistency encoders; outputs shift (STDGL-s), consistency or both | JB | in progress | | native encoder of SSL-15 |
 
 ## SSL objectives
 
@@ -88,7 +89,7 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-12 | `sg_jepa` | SG-JEPA (2026); jepa; discrete_time | | todo | |  |
 | SSL-13 | `dyg_wm` | DyG-WM (arXiv 2026); jepa; discrete_time | | todo | |  |
 | SSL-14 | `pt_dgnn` | PT-DGNN (Neurocomputing 2022); generative; continuous_time | | todo | | optional, later |
-| SSL-15 | `stdgl` | STDGL (WSDM 2024); contrastive; discrete_time | | todo | | optional, later |
+| SSL-15 | `stdgl` | STDGL (WSDM 2024); contrastive; discrete_time; backbone `stdgl` only | JB | in progress | | no reference code; ported from the paper |
 | SSL-16 | `s2t` | S2T (TNNLS 2024); contrastive; continuous_time | | todo | | optional, later |
 | SSL-17 | `dvgmae` | DVGMAE (TNNLS 2025); generative | | todo | | optional, later |
 | SSL-18 | `world_as_graph` | World-as-Graph (2026); jepa | | todo | | optional, later |

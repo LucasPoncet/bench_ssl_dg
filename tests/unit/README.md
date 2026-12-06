@@ -8,6 +8,8 @@ src/dygssl/temporal_split.py          ->  tests/unit/test_temporal_split.py
 src/dygssl/datasets/mooc.py           ->  tests/unit/datasets/test_mooc.py
 src/dygssl/backbones/delos.py         ->  tests/unit/backbones/test_delos_backbone.py
 src/dygssl/ssl_objectives/delos.py    ->  tests/unit/ssl_objectives/test_delos_objective.py
+src/dygssl/backbones/stdgl*.py        ->  tests/unit/backbones/test_stdgl_backbone.py
+src/dygssl/ssl_objectives/stdgl.py    ->  tests/unit/ssl_objectives/test_stdgl_objective.py
 src/dygssl/tasks/node_classification.py -> tests/unit/tasks/test_node_classification.py
 src/dygssl/training/pretraining_loop.py -> tests/unit/training/test_pretraining_loop.py
 src/dygssl/run_tracking/run_folder.py ->  tests/unit/run_tracking/test_run_folder.py
