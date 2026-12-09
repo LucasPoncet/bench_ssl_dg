@@ -1,0 +1,4 @@
+name: mask_dgnn
+embedding_dim: 64           # d (paper)
+window_size: 8              # L: snapshots filtered by the frequency-enhancing layer (paper: 4 to 8)
+dropout: 0.1                # on the filtered embeddings (paper)

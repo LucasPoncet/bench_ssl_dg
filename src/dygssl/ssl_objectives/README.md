@@ -58,7 +58,7 @@ Does not go here:
 | `cldg` | CLDG, ICDE 2023 | contrastive; continuous_time (run on snapshots, A6) |
 | `idol` | IDOL, KDD 2024 | contrastive; both |
 | `dyg2vec` | DyG2Vec, TMLR 2024 | non_contrastive; continuous_time (run on snapshots, A6) |
-| `mask_dgnn` | MaskDGNN, IJCAI 2025 | generative; discrete_time |
+| `mask_dgnn` | MaskDGNN (He et al.), IJCAI 2025 | generative; discrete_time; edge reconstruction from the `activeness_edge_masking` view; any backbone (native: `mask_dgnn`) |
 | `sg_jepa` | SG-JEPA, 2026 | jepa; discrete_time |
 | `dyg_wm` | DyG-WM, arXiv 2026 | jepa; discrete_time |
 | `pt_dgnn` | PT-DGNN, Neurocomputing 2022 | optional, later; generative; continuous_time |

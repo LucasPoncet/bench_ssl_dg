@@ -36,4 +36,4 @@ Does not go here:
 ## Catalog
 | Registry name | Source (paper, venue, year) | Notes |
 |---|---|---|
-| `(none yet)` | - | filled per method as SSL objectives are implemented |
+| `activeness_edge_masking` | MaskDGNN (He et al., IJCAI 2025) | masks edges between low-activeness nodes (neighbourhood change + PageRank); used by `mask_dgnn` |
