@@ -14,7 +14,7 @@ class NodeClassificationTask:
     """Examples (t, node): t and t + 1 in one period, node active and labelled at t + 1.
 
     Subsets: `label_switch` (labelled at t with a different label than at t + 1),
-    `active_at_t` (active at t), `inactive_seen_at_t` (inactive at t, active at some
+    `active_node` (active at t), `inactive_seen_node` (inactive at t, active at some
     snapshot < t), and `unseen_node` (never active at any snapshot <= t).
     """
 
@@ -69,17 +69,17 @@ def build_examples(graph: DynamicGraph, period_snapshot_indices: list[int]) -> T
         target_labels = labels[snapshot_idx + 1]
         nodes = (active[snapshot_idx + 1] & (target_labels >= 0)).nonzero().squeeze(1)
         current_labels = labels[snapshot_idx, nodes]
-        is_active_at_t = active[snapshot_idx, nodes]
-        is_seen_at_t = ever_active[snapshot_idx, nodes]
+        is_currently_active = active[snapshot_idx, nodes]
+        is_previously_seen = ever_active[snapshot_idx, nodes]
         rows.append(
             (
                 torch.full_like(nodes, snapshot_idx),
                 nodes,
                 target_labels[nodes],
                 (current_labels >= 0) & (current_labels != target_labels[nodes]),
-                is_active_at_t,
-                is_seen_at_t & ~is_active_at_t,
-                ~is_seen_at_t,
+                is_currently_active,
+                is_previously_seen & ~is_currently_active,
+                ~is_previously_seen,
             )
         )
     if not rows:
@@ -91,8 +91,8 @@ def build_examples(graph: DynamicGraph, period_snapshot_indices: list[int]) -> T
         node_indices,
         targets,
         label_switch,
-        active_at_t,
-        inactive_seen_at_t,
+        active_node,
+        inactive_seen_node,
         unseen_node,
     ) = map(torch.cat, zip(*rows, strict=True))
     return TaskExamples(
@@ -101,8 +101,8 @@ def build_examples(graph: DynamicGraph, period_snapshot_indices: list[int]) -> T
         targets=targets,
         subset_masks={
             "label_switch": label_switch,
-            "active_at_t": active_at_t,
-            "inactive_seen_at_t": inactive_seen_at_t,
+            "active_node": active_node,
+            "inactive_seen_node": inactive_seen_node,
             "unseen_node": unseen_node,
         },
     )

@@ -99,7 +99,7 @@ How to use: see docs/contributing.md, section A.8.
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| TSK-01 | `node_classification` | dynamic: label at `t+1`; subsets `label_switch`, `active_at_t`, `inactive_seen_at_t`, `unseen_node` | LP | in review | | DELOS reference pipeline |
+| TSK-01 | `node_classification` | dynamic: label at `t+1`; subsets `label_switch`, `active_node`, `inactive_seen_node`, `unseen_node` | LP | in review | | DELOS reference pipeline |
 | TSK-02 | `link_prediction` | will edge `(i, j)` exist at `t+1`; negative sampling `random | historical | inductive` | | todo | |  |
 | TSK-03 | `forecasting` | future `node_values` | | todo | | depends on DAT-09 (forecasting datasets) |
 
