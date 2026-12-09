@@ -44,6 +44,6 @@ Does not go here:
 ## Catalog
 | Registry name | Source (paper, venue, year) | Notes |
 |---|---|---|
-| `node_classification` | - | dynamic: label at `t+1`; subsets `label_switch`, `unseen_node` |
+| `node_classification` | - | dynamic: label at `t+1`; subsets `label_switch`, `active_node`, `inactive_seen_node`, `unseen_node` |
 | `link_prediction` | - | will edge `(i, j)` exist at `t+1`; negatives `random | historical | inductive` |
 | `forecasting` | - | future `node_values` (datasets to decide) |
