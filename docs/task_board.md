@@ -85,7 +85,7 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-08 | `cldg` | CLDG (ICDE 2023); contrastive; continuous_time | | todo | |  |
 | SSL-09 | `idol` | IDOL (KDD 2024); contrastive; both | | todo | |  |
 | SSL-10 | `dyg2vec` | DyG2Vec (TMLR 2024); non_contrastive; continuous_time | | todo | |  |
-| SSL-11 | `mask_dgnn` | MaskDGNN (IJCAI 2025); generative; discrete_time | | todo | |  |
+| SSL-11 | `mask_dgnn` | MaskDGNN (IJCAI 2025); generative; discrete_time | YF | in progress | |  |
 | SSL-12 | `sg_jepa` | SG-JEPA (2026); jepa; discrete_time | | todo | |  |
 | SSL-13 | `dyg_wm` | DyG-WM (arXiv 2026); jepa; discrete_time | | todo | |  |
 | SSL-14 | `pt_dgnn` | PT-DGNN (Neurocomputing 2022); generative; continuous_time | | todo | | optional, later |
