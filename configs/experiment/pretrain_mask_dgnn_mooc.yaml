@@ -1,0 +1,13 @@
+# @package _global_
+# Preset for scripts/pretrain_ssl.py: MaskDGNN pretraining on MOOC (full run, for the cluster).
+#   uv run python scripts/pretrain_ssl.py +experiment=pretrain_mask_dgnn_mooc
+# Any key can still be overridden after it, e.g. seed=1 device=cpu.
+defaults:
+  - override /dataset: mooc
+  - override /input_transform: identity
+  - override /backbone: mask_dgnn
+  - override /ssl_objective: mask_dgnn
+  - override /split: fractions_70_10_20
+
+experiment_name: mask_dgnn_mooc
+device: cuda

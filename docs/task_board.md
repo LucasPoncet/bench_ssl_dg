@@ -70,6 +70,7 @@ How to use: see docs/contributing.md, section A.8.
 | BCK-03 | shared dynamic backbone(s) | dynamic backbone(s) shared across methods (to decide, A18) | | blocked | | needs team decision |
 | BCK-04 | `delos` | inner encoder + DELOS predictor; outputs the t+1 forecast (or the encoder latents) | LP | in review | | DELOS reference pipeline |
 | BCK-05 | `stdgl` | STDGL shift + consistency encoders; outputs shift (STDGL-s), consistency or both | JB | in progress | | native encoder of SSL-15 |
+| BCK-06 | `mask_dgnn` | MaskDGNN linear GCN + frequency-enhancing layer over time | YL | in progress | | native encoder of SSL-11 |
 
 ## SSL objectives
 
@@ -137,4 +138,10 @@ How to use: see docs/contributing.md, section A.8.
 | DIA-02 | `lidar` | LiDAR (Thilak et al., ICLR 2024) | | todo | |  |
 | DIA-03 | `temporal_smoothness` | temporal smoothness of embeddings (definition to decide) | | blocked | | needs team decision |
 
-Augmentations have no pre-filled rows: add them (prefix `AUG-`) as SSL objectives need them.
+## Augmentations
+
+| ID | Item | Description | Owner | Status | PR | Notes |
+|---|---|---|---|---|---|---|
+| AUG-01 | `activeness_edge_masking` | MaskDGNN: masks edges between low-activeness nodes | YF | in progress | | view of SSL-11 |
+
+Add further augmentation rows (prefix `AUG-`) as SSL objectives need them.

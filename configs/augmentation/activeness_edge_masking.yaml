@@ -1,0 +1,2 @@
+name: activeness_edge_masking
+mask_ratio: 0.2             # p: expected fraction of masked edges per snapshot (paper: 0.1 to 0.4)
