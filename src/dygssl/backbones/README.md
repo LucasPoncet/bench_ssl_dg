@@ -47,4 +47,5 @@ Does not go here:
 | `delos` | DELOS (OPIS team, in preparation) | inner encoder + DELOS predictor; `output: forecast` (t+1) or `encoder` |
 | `stdgl` | STDGL (Liu et al., WSDM 2024) | shift + consistency temporal-aware encoders (local GCN recurrence + global edge convolution); `output: shift` (STDGL-s), `consistency` or `both` |
 | `mask_dgnn` | MaskDGNN (He et al., IJCAI 2025) | 2-layer linear GCN per snapshot + frequency-enhancing layer (FFT filter over the last `window_size` snapshots) |
+| `cldg_plus_plus` | CLDG++ (Xu et al., Neural Networks 2026) | two `per_snapshot_gcn` encoders with separate weights (local, global); outputs the local embeddings; `encode_global` is used by the `cldg_plus_plus` objective |
 | `(to decide)` | - | dynamic backbone(s) shared across methods: needs team decision |

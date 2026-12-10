@@ -1,0 +1,13 @@
+# @package _global_
+# Preset for scripts/pretrain_ssl.py: CLDG++ pretraining on MOOC (full run, for the cluster).
+#   uv run python scripts/pretrain_ssl.py +experiment=pretrain_cldg_plus_plus_mooc
+# Any key can still be overridden after it, e.g. seed=1 device=cpu.
+defaults:
+  - override /dataset: mooc
+  - override /input_transform: identity
+  - override /backbone: cldg_plus_plus
+  - override /ssl_objective: cldg_plus_plus
+  - override /split: fractions_70_10_20
+
+experiment_name: cldg_plus_plus_mooc
+device: cuda
