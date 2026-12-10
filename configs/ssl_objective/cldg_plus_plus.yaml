@@ -1,0 +1,9 @@
+name: cldg_plus_plus
+num_timespans: 4            # s: a view covers 1/s of the time axis (reference code: 4 or 5)
+num_views: 2                # v: timespans drawn per step, at most s (reference code default: 2; its dataset commands use 3 to 5)
+temperature: 0.07           # tau (reference code)
+node_batch_size: 256        # N: shared nodes contrasted per step (reference code)
+diffusion: ppr              # ppr | heat (reference code default: ppr)
+teleport_probability: 0.2   # alpha of ppr (reference code)
+diffusion_time: 10.0        # t of heat (reference code)
+diffusion_fanouts: [20, 20] # neighbours drawn per node and per hop for the diffusion sub-graph (reference code: 20,20 or 10,10); dense, so lower them on dense graphs

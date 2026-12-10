@@ -1,0 +1,3 @@
+name: cldg_plus_plus
+hidden_dim: 128             # same as per_snapshot_gcn (paper: 128)
+embedding_dim: 128          # same as per_snapshot_gcn (paper: 64)

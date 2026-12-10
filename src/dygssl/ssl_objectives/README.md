@@ -55,7 +55,8 @@ Does not go here:
 | `patch_jepa` | PatchJEPA, static method. TODO: add citation | jepa; static |
 | `dysubc` | DySubC, arXiv 2021 | contrastive; continuous_time (run on snapshots, A6) |
 | `ddgcl` | DDGCL, CIKM 2021 | contrastive; continuous_time (run on snapshots, A6) |
-| `cldg` | CLDG, ICDE 2023 | contrastive; continuous_time (run on snapshots, A6) |
+| `cldg` | CLDG (Xu et al.), ICDE 2023 | contrastive; continuous_time (run on snapshots, A6); InfoNCE between timespan views, each merged into one static graph; any backbone |
+| `cldg_plus_plus` | CLDG++ (Xu et al.), Neural Networks 2026 | contrastive; continuous_time (run on snapshots, A6); CLDG plus a graph-diffusion (PPR or heat) version of each timespan view; local-local, local-global and global-global InfoNCE; `compatible_backbones = ("cldg_plus_plus",)` |
 | `idol` | IDOL, KDD 2024 | contrastive; both |
 | `dyg2vec` | DyG2Vec, TMLR 2024 | non_contrastive; continuous_time (run on snapshots, A6) |
 | `mask_dgnn` | MaskDGNN (He et al.), IJCAI 2025 | generative; discrete_time; edge reconstruction from the `activeness_edge_masking` view; any backbone (native: `mask_dgnn`) |

@@ -1,3 +1,3 @@
 """Backbones (encoders). Import each backbone module here so that it registers."""
 
-from dygssl.backbones import delos, mask_dgnn, per_snapshot_gcn, stdgl  # noqa: F401
+from dygssl.backbones import cldg_plus_plus, delos, mask_dgnn, per_snapshot_gcn, stdgl  # noqa: F401
