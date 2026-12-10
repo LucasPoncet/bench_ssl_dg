@@ -71,6 +71,7 @@ How to use: see docs/contributing.md, section A.8.
 | BCK-04 | `delos` | inner encoder + DELOS predictor; outputs the t+1 forecast (or the encoder latents) | LP | in review | | DELOS reference pipeline |
 | BCK-05 | `stdgl` | STDGL shift + consistency encoders; outputs shift (STDGL-s), consistency or both | JB | in progress | | native encoder of SSL-15 |
 | BCK-06 | `mask_dgnn` | MaskDGNN linear GCN + frequency-enhancing layer over time | YL | in progress | | native encoder of SSL-11 |
+| BCK-07 | `cldg_plus_plus` | CLDG++ local + global encoders: two `per_snapshot_gcn` with separate weights | YF | in progress | | native encoder of SSL-20 |
 
 ## SSL objectives
 
@@ -83,7 +84,7 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-05 | `patch_jepa` | PatchJEPA (static); jepa; static | | todo | |  |
 | SSL-06 | `dysubc` | DySubC (arXiv 2021); contrastive; continuous_time | | todo | |  |
 | SSL-07 | `ddgcl` | DDGCL (CIKM 2021); contrastive; continuous_time | YF | todo | |  |
-| SSL-08 | `cldg` | CLDG (ICDE 2023); contrastive; continuous_time | YF | todo | |  |
+| SSL-08 | `cldg` | CLDG (ICDE 2023); contrastive; continuous_time | YF | in progress | | local loss only; a timespan view is merged into one snapshot |
 | SSL-09 | `idol` | IDOL (KDD 2024); contrastive; both | YF | todo | |  |
 | SSL-10 | `dyg2vec` | DyG2Vec (TMLR 2024); non_contrastive; continuous_time | YF | todo | |  |
 | SSL-11 | `mask_dgnn` | MaskDGNN (IJCAI 2025); generative; discrete_time | YF | in progress | |  |
@@ -95,6 +96,7 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-17 | `dvgmae` | DVGMAE (TNNLS 2025); generative | | todo | | optional, later |
 | SSL-18 | `world_as_graph` | World-as-Graph (2026); jepa | | todo | | optional, later |
 | SSL-19 | `delos` | DELOS (OPIS team, in preparation); jepa; discrete_time; backbone `delos` only | LP | in review | | DELOS reference pipeline |
+| SSL-20 | `cldg_plus_plus` | CLDG++ (Neural Networks 2026); contrastive; continuous_time; backbone `cldg_plus_plus` only | YF | in progress | | extension of SSL-08; backbone `cldg_plus_plus` only |
 
 ## Downstream tasks
 
