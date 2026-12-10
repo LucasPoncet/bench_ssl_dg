@@ -26,8 +26,8 @@ How to use: see docs/contributing.md, section A.8.
 | INF-09 | aggregate results | `scripts/aggregate_results.py`: all metrics.json into one table | | todo | |  |
 | INF-10 | plots | `scripts/make_plots.py` | | todo | |  |
 | INF-11 | dataset statistics | `scripts/compute_dataset_statistics.py`: label-dynamics table (persistence, switch %, ...) | | todo | |  |
-| INF-12 | Slurm settings for Ruche | fill every TODO_CLUSTER in `slurm/cluster_settings/ruche.sh` | | todo | |  |
-| INF-13 | Slurm settings for Inria | fill every TODO_CLUSTER in `slurm/cluster_settings/inria.sh` | | todo | |  |
+| INF-12 | Slurm settings for Ruche | fill every TODO_CLUSTER in `slurm/cluster_settings/ruche.sh` | YF | todo | |  |
+| INF-13 | Slurm settings for Inria | fill every TODO_CLUSTER in `slurm/cluster_settings/inria.sh` | YF | todo | |  |
 | INF-14 | CI | `.github/workflows/tests.yml` (ruff + pytest, Linux and Windows, CPU); branch protection on main | | todo | | workflow scaffolded; enable branch protection |
 | INF-15 | untrained-encoder control | `ssl_objective=none` (D.3): frozen random backbone; handled in `scripts/pretrain_ssl.py`, not a registered objective | | todo | |  |
 
@@ -35,14 +35,14 @@ How to use: see docs/contributing.md, section A.8.
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| DAT-01 | `reddit` | label: user banned (state); 30 snapshots | | todo | |  |
-| DAT-02 | `wikipedia` | label: user banned (state); 30 snapshots | | todo | |  |
+| DAT-01 | `reddit` | label: user banned (state); 30 snapshots | YF | todo | |  |
+| DAT-02 | `wikipedia` | label: user banned (state); 30 snapshots | YF | todo | |  |
 | DAT-03 | `mooc` | label: student dropout (state); 30 snapshots | LP | in review | | DELOS reference pipeline |
 | DAT-04 | `nyc_taxi` | label: zone congested; hourly | | todo | |  |
 | DAT-05 | `bts_flights` | label: airport delayed; daily | | todo | |  |
-| DAT-06 | `music` | label: dominant genre (5 classes); monthly | | todo | |  |
-| DAT-07 | `dblp_s` | label: research area; yearly | | todo | |  |
-| DAT-08 | `gossipcop` | label: fake-news reader; weekly | | todo | |  |
+| DAT-06 | `music` | label: dominant genre (5 classes); monthly | YF | todo | |  |
+| DAT-07 | `dblp_s` | label: research area; yearly | YF  | todo | |  |
+| DAT-08 | `gossipcop` | label: fake-news reader; weekly | YF | todo | |  |
 | DAT-09 | forecasting datasets | datasets for spatiotemporal forecasting (to decide) | | blocked | | needs team decision |
 
 ## Synthetic generator
@@ -82,10 +82,10 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-04 | `node_jepa` | NodeJEPA (static); jepa; static | | todo | |  |
 | SSL-05 | `patch_jepa` | PatchJEPA (static); jepa; static | | todo | |  |
 | SSL-06 | `dysubc` | DySubC (arXiv 2021); contrastive; continuous_time | | todo | |  |
-| SSL-07 | `ddgcl` | DDGCL (CIKM 2021); contrastive; continuous_time | | todo | |  |
-| SSL-08 | `cldg` | CLDG (ICDE 2023); contrastive; continuous_time | | todo | |  |
-| SSL-09 | `idol` | IDOL (KDD 2024); contrastive; both | | todo | |  |
-| SSL-10 | `dyg2vec` | DyG2Vec (TMLR 2024); non_contrastive; continuous_time | | todo | |  |
+| SSL-07 | `ddgcl` | DDGCL (CIKM 2021); contrastive; continuous_time | YF | todo | |  |
+| SSL-08 | `cldg` | CLDG (ICDE 2023); contrastive; continuous_time | YF | todo | |  |
+| SSL-09 | `idol` | IDOL (KDD 2024); contrastive; both | YF | todo | |  |
+| SSL-10 | `dyg2vec` | DyG2Vec (TMLR 2024); non_contrastive; continuous_time | YF | todo | |  |
 | SSL-11 | `mask_dgnn` | MaskDGNN (IJCAI 2025); generative; discrete_time | YF | in progress | |  |
 | SSL-12 | `sg_jepa` | SG-JEPA (2026); jepa; discrete_time | | todo | |  |
 | SSL-13 | `dyg_wm` | DyG-WM (arXiv 2026); jepa; discrete_time | | todo | |  |
