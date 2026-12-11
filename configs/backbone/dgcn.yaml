@@ -1,0 +1,4 @@
+name: dgcn
+embedding_dim: 128          # d (paper)
+dice_weight: 0.6            # phi: weight of the new Dice similarity (paper's best; released script: 0, Dice off)
+dropout: 0.5                # on the input node features (reference code)

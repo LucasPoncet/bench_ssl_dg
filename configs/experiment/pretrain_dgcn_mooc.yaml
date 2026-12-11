@@ -1,0 +1,13 @@
+# @package _global_
+# Preset for scripts/pretrain_ssl.py: DGCN pretraining on MOOC (full run, for the cluster).
+#   uv run python scripts/pretrain_ssl.py +experiment=pretrain_dgcn_mooc
+# Any key can still be overridden after it, e.g. seed=1 device=cpu.
+defaults:
+  - override /dataset: mooc
+  - override /input_transform: identity
+  - override /backbone: dgcn
+  - override /ssl_objective: dgcn
+  - override /split: fractions_70_10_20
+
+experiment_name: dgcn_mooc
+device: cuda
