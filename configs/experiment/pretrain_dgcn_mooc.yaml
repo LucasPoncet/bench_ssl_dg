@@ -1,0 +1,20 @@
+# @package _global_
+# Preset for scripts/pretrain_ssl.py: DGCN pretraining on MOOC (full run, for the cluster).
+#   uv run python scripts/pretrain_ssl.py +experiment=pretrain_dgcn_mooc
+# Any key can still be overridden after it, e.g. seed=1 device=cpu.
+defaults:
+  - override /dataset: mooc
+  - override /input_transform: identity
+  - override /backbone: dgcn
+  - override /ssl_objective: dgcn
+  - override /split: fractions_70_10_20
+
+experiment_name: dgcn_mooc
+device: cuda
+training:
+  # DGCN's weight W^t depends on the snapshot's position in the graph it encodes, so the
+  # validation graph must start at snapshot 0 (any value >= the first validation index). Its SSL
+  # loss then also covers the training snapshots; with the default context (3) the LSTM would
+  # restart 3 snapshots before validation and the validation loss would rise while the loss on
+  # the validation snapshots falls.
+  validation_context_snapshots: 1000

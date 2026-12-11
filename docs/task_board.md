@@ -72,7 +72,7 @@ How to use: see docs/contributing.md, section A.8.
 | BCK-05 | `stdgl` | STDGL shift + consistency encoders; outputs shift (STDGL-s), consistency or both | JB | in progress | | native encoder of SSL-15 |
 | BCK-06 | `mask_dgnn` | MaskDGNN linear GCN + frequency-enhancing layer over time | YL | in progress | | native encoder of SSL-11 |
 | BCK-07 | `cldg_plus_plus` | CLDG++ local + global encoders: two `per_snapshot_gcn` with separate weights | YF | in progress | | native encoder of SSL-20 |
-| BCK-08 | `dgcn` | DGCN weight-evolving GCN across snapshots | HM | todo | | native encoder of SSL-21 |
+| BCK-08 | `dgcn` | DGCN weight-evolving GCN across snapshots | HM | in review | | native encoder of SSL-21; matrix LSTM trained end to end (paper), not per-snapshot retraining (reference code) |
 
 ## SSL objectives
 
@@ -98,7 +98,7 @@ How to use: see docs/contributing.md, section A.8.
 | SSL-18 | `world_as_graph` | World-as-Graph (2026); jepa | | todo | | optional, later |
 | SSL-19 | `delos` | DELOS (OPIS team, in preparation); jepa; discrete_time; backbone `delos` only | LP | in review | | DELOS reference pipeline |
 | SSL-20 | `cldg_plus_plus` | CLDG++ (Neural Networks 2026); contrastive; continuous_time; backbone `cldg_plus_plus` only | YF | in progress | | extension of SSL-08; backbone `cldg_plus_plus` only |
-| SSL-21 | `dgcn` | DGCN (IEEE TCYB 2023); contrastive; discrete_time; backbone `dgcn` only | HM | todo | |  |
+| SSL-21 | `dgcn` | DGCN (IEEE TCYB 2023); contrastive; discrete_time; backbone `dgcn` only | HM | in review | | DGI on each snapshot; follows the paper where the released code differs (Dice on, LSTM) |
 
 ## Downstream tasks
 
