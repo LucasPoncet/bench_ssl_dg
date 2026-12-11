@@ -2,7 +2,7 @@
 
 DGCN (Gao, Zhu, Zhang, Wang, Li, "A Novel Representation Learning for Dynamic Graphs Based on
 Graph Convolutional Networks", IEEE Transactions on Cybernetics 53(6), 2023,
-https://doi.org/10.1109/TCYB.2022.3159661), sections III-B and III-D; reference code:
+https://doi.org/10.1109/TCYB.2022.3159661), sections III-B to III-D; reference code:
 https://github.com/cgao-comp/DGCN (`code/pygcn/layers.py`, `code/pygcn/models.py`,
 `code/pygcn/utils.py`). At time step t, one GCN layer aggregates over the adjacency plus the new
 Dice similarity, which counts each node as one of its own neighbours (Eq. 2-3):
@@ -13,24 +13,27 @@ Dice similarity, which counts each node as one of its own neighbours (Eq. 2-3):
 with D = rowsum(S_hat); S_new(i, i) = 1, so the diagonal of S_hat is 1 + phi. The weight of the
 layer is evolved from the previous time step's by a matrix LSTM, W^t = LSTM(W^{t-1}) (Eq. 7), so
 the number of parameters does not grow with time; W^t does not depend on the graph. The DGI loss
-lives in `ssl_objectives/dgcn.py`.
+lives in `ssl_objectives/dgcn.py`; it encodes a graph and its feature-shuffled copy with
+`encode_with_same_edges`.
+
+Snapshot k of the graph passed in is encoded with W^{k+1}: the weights depend on the position in
+that graph, not on the snapshot's absolute index, so the backbone must be given graphs that start
+at the dataset's first snapshot. The DGCN presets make the validation graph start there too
+(`training.validation_context_snapshots`). An objective that encodes one-snapshot views (e.g.
+`cldg`) would only train W^1 and never the LSTM.
 
 Deviations from the paper:
-    - The paper says the GCN weights are "not trained anymore" once the LSTM generates them, but
-      not how the LSTM is trained. Here W^1 and the LSTM are trained jointly, by backpropagation
+    - Algorithm 1 initialises W^1 and B only as trainable parameters, and the GCN weights are
+      "not trained anymore" once the LSTM generates them; the paper does not say whether the
+      LSTM itself is trained. Here W^1 and the LSTM are trained jointly, by backpropagation
       through the unrolled LSTM, on the loss of every training snapshot (as in EvolveGCN-O); the
       validation and test snapshots are encoded by unrolling the LSTM further.
-    - Snapshot k of the graph passed in is encoded with W^{k+1}: the weights depend on the
-      position in that graph, not on the snapshot's absolute index. The validation graph of the
-      shared pretraining loop starts `training.validation_context_snapshots` snapshots before
-      the validation period, so its SSL loss uses the weights of the first snapshots; the
-      evaluation encodes the full graph and is not affected.
     - Each LSTM gate applies two matrices M and U to W^{t-1}, as written in Eq. 7 and as in the
-      reference gate; their shapes follow the reference code (f x f, bias f x d), since the
-      paper's (d x N and N x N) do not match W^t of shape f x d. The cell state starts at zero,
-      and the gates are initialised as in the reference code. At initialisation W^t then
-      shrinks by about 0.6 per step (||W^30|| ~ 1e-6 on MOOC); training removes the collapse
-      within the first hundred steps.
+      reference gate. M and U are f x f, since the paper's d x N and N x N do not match W^t of
+      shape f x d; the bias Q is an f x d matrix, as in the reference gate (the paper: a
+      vector). The cell state starts at zero, and the gates are initialised as in the
+      reference code. At initialisation W^t then shrinks at every step (||W^30|| ~ 1e-6 on MOOC);
+      in our MOOC runs, training removed this within about a hundred steps.
     - The adjacency A is binary and symmetric, without self-loops; edge weights are ignored.
     - The node features are the dataset's; the paper uses one-hot node degrees (link
       prediction) or adjacency rows (node clustering).
@@ -91,7 +94,7 @@ class DgcnBackbone(nn.Module):
         """Encode every snapshot with its evolved weight (Eq. 3 and 7).
 
         Args:
-            graph: Input dynamic graph, starting at the dataset's first snapshot.
+            graph: Input dynamic graph; its snapshot k is encoded with W^{k+1}.
 
         Returns:
             Float tensor of shape [num_snapshots, num_nodes, embedding_dim].
@@ -106,7 +109,7 @@ class DgcnBackbone(nn.Module):
 
         Args:
             graphs: Dynamic graphs with the snapshots and edges of `graphs[0]`; only their node
-                features are read.
+                features are read. Snapshot k is encoded with W^{k+1}.
 
         Returns:
             One float tensor of shape [num_snapshots, num_nodes, embedding_dim] per graph.
@@ -223,27 +226,6 @@ def dice_normalized_adjacency(edge_index: Tensor, num_nodes: int, dice_weight: f
     ).coalesce()
 
 
-def new_dice_similarity(adjacency: Tensor) -> Tensor:
-    """Return the new Dice similarity (Eq. 2) of every pair of nodes within two hops.
-
-    Args:
-        adjacency: Binary symmetric sparse float tensor of shape [num_nodes, num_nodes], without
-            self-loops.
-
-    Returns:
-        Sparse float tensor of shape [num_nodes, num_nodes]; 1 on the diagonal, 0 (not stored)
-        for pairs more than two hops apart.
-    """
-    num_nodes = adjacency.shape[0]
-    closed_adjacency = (adjacency + sparse_identity(num_nodes, adjacency.device)).coalesce()
-    common_neighbour_counts = torch.sparse.mm(closed_adjacency, closed_adjacency).coalesce()
-    neighbourhood_sizes = torch.sparse.sum(closed_adjacency, dim=1).to_dense()
-    rows, columns = common_neighbour_counts.indices()
-    pair_neighbourhood_sizes = neighbourhood_sizes[rows] + neighbourhood_sizes[columns]
-    similarities = 2 * common_neighbour_counts.values() / pair_neighbourhood_sizes
-    return torch.sparse_coo_tensor(common_neighbour_counts.indices(), similarities, adjacency.shape)
-
-
 def binary_symmetric_adjacency(edge_index: Tensor, num_nodes: int) -> Tensor:
     """Return the binary adjacency of the undirected graph, without self-loops.
 
@@ -263,6 +245,29 @@ def binary_symmetric_adjacency(edge_index: Tensor, num_nodes: int) -> Tensor:
     ).coalesce()
     return torch.sparse_coo_tensor(
         unique_pairs.indices(), torch.ones_like(unique_pairs.values()), unique_pairs.shape
+    ).coalesce()
+
+
+def new_dice_similarity(adjacency: Tensor) -> Tensor:
+    """Return the new Dice similarity (Eq. 2) of every pair of nodes within two hops.
+
+    Args:
+        adjacency: Binary symmetric sparse float tensor of shape [num_nodes, num_nodes], without
+            self-loops.
+
+    Returns:
+        Coalesced sparse float tensor of shape [num_nodes, num_nodes]; 1 on the diagonal, 0 (not
+        stored) for pairs more than two hops apart.
+    """
+    num_nodes = adjacency.shape[0]
+    closed_adjacency = (adjacency + sparse_identity(num_nodes, adjacency.device)).coalesce()
+    common_neighbour_counts = torch.sparse.mm(closed_adjacency, closed_adjacency).coalesce()
+    neighbourhood_sizes = torch.sparse.sum(closed_adjacency, dim=1).to_dense()
+    rows, columns = common_neighbour_counts.indices()
+    pair_neighbourhood_sizes = neighbourhood_sizes[rows] + neighbourhood_sizes[columns]
+    similarities = 2 * common_neighbour_counts.values() / pair_neighbourhood_sizes
+    return torch.sparse_coo_tensor(
+        common_neighbour_counts.indices(), similarities, adjacency.shape
     ).coalesce()
 
 

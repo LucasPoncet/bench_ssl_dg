@@ -11,3 +11,10 @@ defaults:
 
 experiment_name: dgcn_mooc
 device: cuda
+training:
+  # DGCN's weight W^t depends on the snapshot's position in the graph it encodes, so the
+  # validation graph must start at snapshot 0 (any value >= the first validation index). Its SSL
+  # loss then also covers the training snapshots; with the default context (3) the LSTM would
+  # restart 3 snapshots before validation and the validation loss would rise while the loss on
+  # the validation snapshots falls.
+  validation_context_snapshots: 1000

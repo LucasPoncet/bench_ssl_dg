@@ -77,7 +77,7 @@ class DgcnObjective(nn.Module):
             generator: Source of the feature permutations.
 
         Returns:
-            The loss and the discriminator's accuracy.
+            The loss (scalar float tensor) and the discriminator's accuracy.
         """
         node_embeddings, shuffled_embeddings = backbone.encode_with_same_edges(
             [graph, shuffle_active_node_features(graph, generator)]
@@ -85,13 +85,13 @@ class DgcnObjective(nn.Module):
         snapshot_losses, snapshot_accuracies = [], []
         for snapshot_index, snapshot in enumerate(graph.snapshots):
             is_active = snapshot.active_node_mask
-            if not is_active.any():
+            true_embeddings = node_embeddings[snapshot_index][is_active]
+            num_active_nodes = true_embeddings.shape[0]
+            if num_active_nodes == 0:
                 continue
             logits = self.score_against_readout(
-                node_embeddings[snapshot_index][is_active],
-                shuffled_embeddings[snapshot_index][is_active],
+                true_embeddings, shuffled_embeddings[snapshot_index][is_active]
             )
-            num_active_nodes = int(is_active.sum())
             labels = torch.cat(
                 [logits.new_ones(num_active_nodes), logits.new_zeros(num_active_nodes)]
             )
@@ -143,7 +143,9 @@ def shuffle_active_node_features(graph: DynamicGraph, generator: torch.Generator
     shuffled_snapshots = []
     for snapshot in graph.snapshots:
         active_nodes = snapshot.active_node_mask.nonzero().squeeze(1)
-        permutation = torch.randperm(active_nodes.numel(), generator=generator)
+        permutation = torch.randperm(
+            active_nodes.numel(), generator=generator, device=generator.device
+        )
         node_features = snapshot.node_features.clone()
         node_features[active_nodes] = snapshot.node_features[
             active_nodes[permutation.to(active_nodes.device)]
