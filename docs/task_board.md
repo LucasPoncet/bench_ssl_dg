@@ -56,10 +56,10 @@ How to use: see docs/contributing.md, section A.8.
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
 | INP-01 | `identity` | returns the graph unchanged | LP | in review | | DELOS reference pipeline |
-| INP-02 | `last_snapshot` | keeps only the last snapshot (static baselines) | | todo | |  |
-| INP-03 | `aggregated_snapshot` | merges all snapshots (static baselines) | | todo | |  |
-| INP-04 | `temporal_shuffle` | control: destroys temporal order | | todo | |  |
-| INP-05 | `context_window` | keeps the last `k` snapshots | | todo | |  |
+| INP-02 | `last_snapshot` | keeps only the last snapshot (static baselines) | HM | todo | |  |
+| INP-03 | `aggregated_snapshot` | merges all snapshots (static baselines) | HM | todo | |  |
+| INP-04 | `temporal_shuffle` | control: destroys temporal order | HM | todo | |  |
+| INP-05 | `context_window` | keeps the last `k` snapshots | HM | todo | |  |
 
 ## Backbones
 
@@ -78,7 +78,7 @@ How to use: see docs/contributing.md, section A.8.
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| SSL-01 | `grace` | GRACE (static); contrastive; static | | todo | |  |
+| SSL-01 | `grace` | GRACE (static); contrastive; static | HM | todo | |  |
 | SSL-02 | `graph_mae` | GraphMAE (static); generative; static | | todo | |  |
 | SSL-03 | `bgrl` | BGRL (static); non_contrastive; static | | todo | |  |
 | SSL-04 | `node_jepa` | NodeJEPA (static); jepa; static | | todo | |  |
