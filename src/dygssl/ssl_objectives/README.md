@@ -67,4 +67,5 @@ Does not go here:
 | `s2t` | S2T, TNNLS 2024 | optional, later; contrastive; continuous_time |
 | `dvgmae` | DVGMAE, TNNLS 2025 | optional, later; generative |
 | `world_as_graph` | World-as-Graph, 2026 | optional, later; jepa |
+| `dgcn` | DGCN (Gao et al.), IEEE TCYB 2023 | contrastive; discrete_time; DGI on each snapshot (feature-shuffled negatives, discriminator shared over time); `compatible_backbones = ("dgcn",)` |
 | `delos` | DELOS (OPIS team, in preparation) | jepa; discrete_time; `compatible_backbones = ("delos",)` |

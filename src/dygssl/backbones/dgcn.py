@@ -8,25 +8,32 @@ https://github.com/cgao-comp/DGCN (`code/pygcn/layers.py`, `code/pygcn/models.py
 Dice similarity, which counts each node as one of its own neighbours (Eq. 2-3):
 
     S_new(i, j) = 2 |N[i] ∩ N[j]| / (|N[i]| + |N[j]|),    N[v] = N(v) ∪ {v}
-    H^t = PReLU(D^-1/2 S_hat D^-1/2 X^t W^t + b),           S_hat = A^t + phi S_new^t + I
+    H^t = ReLU(D^-1/2 S_hat D^-1/2 X^t W^t),                S_hat = A^t + phi S_new^t + I
 
-and the weight of the layer is evolved from the previous time step's by a matrix LSTM,
-W^t = LSTM(W^{t-1}) (Eq. 7), so the number of parameters does not grow with time. The DGI loss
+with D = rowsum(S_hat); S_new(i, i) = 1, so the diagonal of S_hat is 1 + phi. The weight of the
+layer is evolved from the previous time step's by a matrix LSTM, W^t = LSTM(W^{t-1}) (Eq. 7), so
+the number of parameters does not grow with time; W^t does not depend on the graph. The DGI loss
 lives in `ssl_objectives/dgcn.py`.
 
 Deviations from the paper:
-    - The paper does not say how the LSTM is trained, and says the GCN weights are "not trained
-      anymore" once the LSTM updates them. Here W^1, the LSTM and the bias are trained jointly,
-      by backpropagation through the unrolled LSTM, on the loss of every training snapshot (as in
-      EvolveGCN-O); later snapshots are encoded by unrolling the LSTM further.
+    - The paper says the GCN weights are "not trained anymore" once the LSTM generates them, but
+      not how the LSTM is trained. Here W^1 and the LSTM are trained jointly, by backpropagation
+      through the unrolled LSTM, on the loss of every training snapshot (as in EvolveGCN-O); the
+      validation and test snapshots are encoded by unrolling the LSTM further.
     - Snapshot k of the graph passed in is encoded with W^{k+1}: the weights depend on the
-      position in that graph, so it must start at the dataset's first snapshot.
+      position in that graph, not on the snapshot's absolute index. The validation graph of the
+      shared pretraining loop starts `training.validation_context_snapshots` snapshots before
+      the validation period, so its SSL loss uses the weights of the first snapshots; the
+      evaluation encodes the full graph and is not affected.
     - Each LSTM gate applies two matrices M and U to W^{t-1}, as written in Eq. 7 and as in the
       reference gate; their shapes follow the reference code (f x f, bias f x d), since the
-      paper's (d x N and N x N) do not match W^t of shape f x d. The cell state starts at zero.
-    - As in the reference code: a bias b (absent from Eq. 3), PReLU as the nonlinearity, and
-      dropout on the input features.
+      paper's (d x N and N x N) do not match W^t of shape f x d. The cell state starts at zero,
+      and the gates are initialised as in the reference code. At initialisation W^t then
+      shrinks by about 0.6 per step (||W^30|| ~ 1e-6 on MOOC); training removes the collapse
+      within the first hundred steps.
     - The adjacency A is binary and symmetric, without self-loops; edge weights are ignored.
+    - The node features are the dataset's; the paper uses one-hot node degrees (link
+      prediction) or adjacency rows (node clustering).
 
 Deviations from the reference code:
     - The reference code trains one model per snapshot in sequence: W^t starts from the
@@ -40,7 +47,8 @@ Deviations from the reference code:
       `dice = 0.0`. S_new follows Eq. 2 on every pair within two hops; the reference
       `getSimilariy_modified` applies the closed-neighbourhood correction only to the pairs it
       takes for edges, and looks them up with loop indices instead of node ids.
-    - The normalisation is symmetric (Eq. 3); the reference code normalises rows.
+    - As in Eq. 3: ReLU, no bias, no dropout, and a symmetric normalisation. The reference code
+      uses PReLU, a bias, dropout 0.5 on the input features, and normalises rows.
 """
 
 import math
@@ -63,17 +71,12 @@ class DgcnBackbone(nn.Module):
         num_features: Number f of node features.
         embedding_dim: Size d of the node embeddings.
         dice_weight: Weight phi of the new Dice similarity in S_hat (0 turns it off).
-        dropout: Dropout rate on the input node features.
     """
 
     def __init__(
-        self,
-        num_features: int,
-        embedding_dim: int = 128,
-        dice_weight: float = 0.6,
-        dropout: float = 0.5,
+        self, num_features: int, embedding_dim: int = 128, dice_weight: float = 0.6
     ) -> None:
-        """Create W^1, the bias, the matrix LSTM and the PReLU."""
+        """Create W^1 and the matrix LSTM."""
         super().__init__()
         self.embedding_dim = embedding_dim
         self.dice_weight = dice_weight
@@ -82,10 +85,7 @@ class DgcnBackbone(nn.Module):
         self.initial_weight = nn.Parameter(
             torch.empty(num_features, embedding_dim).uniform_(-bound, bound)
         )
-        self.bias = nn.Parameter(torch.empty(embedding_dim).uniform_(-bound, bound))
         self.weight_evolution = MatrixLstm(num_features, embedding_dim)
-        self.activation = nn.PReLU()
-        self.dropout = nn.Dropout(dropout)
 
     def forward(self, graph: DynamicGraph) -> Tensor:
         """Encode every snapshot with its evolved weight (Eq. 3 and 7).
@@ -96,17 +96,36 @@ class DgcnBackbone(nn.Module):
         Returns:
             Float tensor of shape [num_snapshots, num_nodes, embedding_dim].
         """
-        gcn_weights = self.weight_evolution(self.initial_weight, len(graph.snapshots))
-        node_embeddings = []
-        for snapshot, gcn_weight in zip(graph.snapshots, gcn_weights, strict=True):
+        return self.encode_with_same_edges([graph])[0]
+
+    def encode_with_same_edges(self, graphs: list[DynamicGraph]) -> list[Tensor]:
+        """Encode graphs that differ only by their node features, building each adjacency once.
+
+        The `dgcn` objective uses it for a graph and its feature-shuffled copy: the normalised
+        adjacency is about 90% of the cost of a forward pass.
+
+        Args:
+            graphs: Dynamic graphs with the snapshots and edges of `graphs[0]`; only their node
+                features are read.
+
+        Returns:
+            One float tensor of shape [num_snapshots, num_nodes, embedding_dim] per graph.
+        """
+        edge_graph = graphs[0]
+        gcn_weights = self.weight_evolution(self.initial_weight, len(edge_graph.snapshots))
+        node_embeddings = [[] for _ in graphs]
+        for snapshot_index, gcn_weight in enumerate(gcn_weights):
             normalized_adjacency = dice_normalized_adjacency(
-                snapshot.edge_index, graph.num_nodes, self.dice_weight
+                edge_graph.snapshots[snapshot_index].edge_index,
+                edge_graph.num_nodes,
+                self.dice_weight,
             )
-            aggregated_features = torch.sparse.mm(
-                normalized_adjacency, self.dropout(snapshot.node_features)
-            )
-            node_embeddings.append(self.activation(aggregated_features @ gcn_weight + self.bias))
-        return torch.stack(node_embeddings)
+            for graph, graph_embeddings in zip(graphs, node_embeddings, strict=True):
+                aggregated_features = torch.sparse.mm(
+                    normalized_adjacency, graph.snapshots[snapshot_index].node_features
+                )
+                graph_embeddings.append(torch.relu(aggregated_features @ gcn_weight))
+        return [torch.stack(graph_embeddings) for graph_embeddings in node_embeddings]
 
 
 class MatrixLstm(nn.Module):

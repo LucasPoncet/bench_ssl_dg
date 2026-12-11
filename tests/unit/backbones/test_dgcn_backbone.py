@@ -3,6 +3,7 @@
 import torch
 
 from dygssl.backbones.dgcn import DgcnBackbone, binary_symmetric_adjacency, new_dice_similarity
+from dygssl.ssl_objectives.dgcn import shuffle_active_node_features
 
 DICE_WEIGHT = 0.6
 
@@ -23,11 +24,11 @@ def test_new_dice_similarity_counts_each_node_as_its_own_neighbour():
 
 
 def test_backbone_matches_the_dense_formula(tiny_dynamic_graph):
-    """In eval mode, H^t = PReLU(D^-1/2 (A + phi S_new + I) D^-1/2 X^t W^t + b) (Eq. 3)."""
+    """H^t = ReLU(D^-1/2 (A + phi S_new + I) D^-1/2 X^t W^t) (Eq. 3), with D = rowsum."""
     torch.manual_seed(0)
     backbone = DgcnBackbone(
         num_features=tiny_dynamic_graph.num_features, embedding_dim=8, dice_weight=DICE_WEIGHT
-    ).eval()
+    )
     num_nodes = tiny_dynamic_graph.num_nodes
     with torch.no_grad():
         node_embeddings = backbone(tiny_dynamic_graph)
@@ -49,11 +50,22 @@ def test_backbone_matches_the_dense_formula(tiny_dynamic_graph):
             normalized_adjacency = (
                 inverse_sqrt_degrees[:, None] * weighted_adjacency * inverse_sqrt_degrees[None, :]
             )
-            expected = backbone.activation(
+            expected = torch.relu(
                 normalized_adjacency @ snapshot.node_features @ gcn_weights[snapshot_index]
-                + backbone.bias
             )
             assert torch.allclose(node_embeddings[snapshot_index], expected, atol=1e-6)
+
+
+def test_last_snapshot_gradients_reach_the_initial_weight_and_every_gate(tiny_dynamic_graph):
+    """A loss on the last of 4 snapshots trains W^1 and all four gates through the unrolled LSTM.
+
+    From the third snapshot on, the cell state is non-zero, so the forget gate gets a gradient too.
+    """
+    torch.manual_seed(0)
+    backbone = DgcnBackbone(num_features=tiny_dynamic_graph.num_features, embedding_dim=8)
+    backbone(tiny_dynamic_graph)[-1].square().sum().backward()
+    for name, parameter in backbone.named_parameters():
+        assert parameter.grad is not None and parameter.grad.abs().sum() > 0, name
 
 
 def test_weight_evolution_follows_the_matrix_lstm():
@@ -71,3 +83,18 @@ def test_weight_evolution_follows_the_matrix_lstm():
     assert gcn_weights[0] is backbone.initial_weight
     assert torch.allclose(gcn_weights[1], expected_second_weight)
     assert not torch.allclose(gcn_weights[2], gcn_weights[1])
+
+
+def test_encoding_with_same_edges_matches_separate_forward_passes(tiny_dynamic_graph):
+    """Encoding a graph and a feature-shuffled copy in one call equals two forward passes."""
+    torch.manual_seed(0)
+    backbone = DgcnBackbone(num_features=tiny_dynamic_graph.num_features, embedding_dim=8)
+    shuffled_graph = shuffle_active_node_features(
+        tiny_dynamic_graph, torch.Generator().manual_seed(0)
+    )
+    with torch.no_grad():
+        node_embeddings, shuffled_embeddings = backbone.encode_with_same_edges(
+            [tiny_dynamic_graph, shuffled_graph]
+        )
+        assert torch.allclose(node_embeddings, backbone(tiny_dynamic_graph))
+        assert torch.allclose(shuffled_embeddings, backbone(shuffled_graph))

@@ -10,7 +10,7 @@ from dygssl.ssl_objectives.dgcn import DgcnObjective, shuffle_active_node_featur
 def test_same_seed_gives_the_same_loss(tiny_dynamic_graph):
     """All randomness comes from the generator: equal seeds give equal losses."""
     set_global_seed(0)
-    backbone = DgcnBackbone(num_features=tiny_dynamic_graph.num_features, embedding_dim=8).eval()
+    backbone = DgcnBackbone(num_features=tiny_dynamic_graph.num_features, embedding_dim=8)
     objective = DgcnObjective(embedding_dim=8)
     losses = [
         objective.compute_loss(

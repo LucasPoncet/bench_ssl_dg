@@ -22,6 +22,10 @@ Deviations from the paper:
 Deviations from the reference code:
     - One discriminator B is shared by all time steps, as in the paper; the reference code
       builds a new one with each per-snapshot model.
+    - The loss is optimised by the shared pretraining loop on the training snapshots only
+      (AdamW, the benchmark's learning rate, early stopping on the validation loss). The
+      reference code trains each snapshot's model for up to 200 epochs with Adam (lr 1e-3),
+      stops on the training loss, and trains on every snapshot it then evaluates.
     - The permutation comes from the generator passed in, not from the global RNG.
 """
 
@@ -31,6 +35,7 @@ import torch
 from torch import Tensor, nn
 from torch.nn import functional
 
+from dygssl.backbones.dgcn import DgcnBackbone
 from dygssl.backbones.protocol import DynamicGraphBackbone
 from dygssl.dynamic_graph import DynamicGraph
 from dygssl.registry import SSL_OBJECTIVE_REGISTRY
@@ -62,20 +67,21 @@ class DgcnObjective(nn.Module):
         self.discriminator = nn.Linear(embedding_dim, embedding_dim, bias=False)
 
     def compute_loss(
-        self, backbone: DynamicGraphBackbone, graph: DynamicGraph, generator: torch.Generator
+        self, backbone: DgcnBackbone, graph: DynamicGraph, generator: torch.Generator
     ) -> SSLLossOutput:
         """Embed the graph and its feature-shuffled copy, then score both against each readout.
 
         Args:
-            backbone: Encoder being pretrained.
+            backbone: The `dgcn` backbone being pretrained.
             graph: Training-period graph (or validation snapshots, for model selection).
             generator: Source of the feature permutations.
 
         Returns:
             The loss and the discriminator's accuracy.
         """
-        node_embeddings = backbone(graph)
-        shuffled_embeddings = backbone(shuffle_active_node_features(graph, generator))
+        node_embeddings, shuffled_embeddings = backbone.encode_with_same_edges(
+            [graph, shuffle_active_node_features(graph, generator)]
+        )
         snapshot_losses, snapshot_accuracies = [], []
         for snapshot_index, snapshot in enumerate(graph.snapshots):
             is_active = snapshot.active_node_mask
