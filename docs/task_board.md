@@ -56,10 +56,10 @@ How to use: see docs/contributing.md, section A.8.
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
 | INP-01 | `identity` | returns the graph unchanged | LP | in review | | DELOS reference pipeline |
-| INP-02 | `last_snapshot` | keeps only the last snapshot (static baselines) | HM | in progress | |  |
-| INP-03 | `aggregated_snapshot` | merges all snapshots (static baselines) | HM | in progress | |  |
-| INP-04 | `temporal_shuffle` | control: destroys temporal order | HM | in progress | |  |
-| INP-05 | `context_window` | keeps the last `k` snapshots | HM | in progress | |  |
+| INP-02 | `last_snapshot` | keeps only the last snapshot (static baselines) | HM | in progress | [#7](https://github.com/LucasPoncet/dygssl-bench/pull/7) | split-first pipeline in [#6](https://github.com/LucasPoncet/dygssl-bench/pull/6) |
+| INP-03 | `aggregated_snapshot` | merges all snapshots (static baselines) | HM | in progress | [#7](https://github.com/LucasPoncet/dygssl-bench/pull/7) | binary edges and active means by default |
+| INP-04 | `temporal_shuffle` | control: destroys temporal order | HM | in progress | [#7](https://github.com/LucasPoncet/dygssl-bench/pull/7) | training period only |
+| INP-05 | `context_window` | keeps the last `k` snapshots | HM | in progress | [#7](https://github.com/LucasPoncet/dygssl-bench/pull/7) | training suffix, not a rolling inference window |
 
 ## Backbones
 
@@ -73,13 +73,13 @@ How to use: see docs/contributing.md, section A.8.
 | BCK-06 | `mask_dgnn` | MaskDGNN linear GCN + frequency-enhancing layer over time | YL | in progress | | native encoder of SSL-11 |
 | BCK-07 | `cldg_plus_plus` | CLDG++ local + global encoders: two `per_snapshot_gcn` with separate weights | YF | in progress | | native encoder of SSL-20 |
 | BCK-08 | `dgcn` | DGCN weight-evolving GCN across snapshots | HM | done | [#5](https://github.com/LucasPoncet/dygssl-bench/pull/5) | native encoder of SSL-21; matrix LSTM trained end to end (paper), not per-snapshot retraining (reference code) |
-| BCK-09 | `grace` | GRACE two-layer GCN applied independently to each snapshot | HM | in progress | | native encoder of SSL-01 |
+| BCK-09 | `grace` | GRACE two-layer GCN applied independently to each snapshot | HM | in progress | [#8](https://github.com/LucasPoncet/dygssl-bench/pull/8) | native encoder of SSL-01 |
 
 ## SSL objectives
 
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
-| SSL-01 | `grace` | GRACE (static); contrastive; static | HM | in progress | |  |
+| SSL-01 | `grace` | GRACE (static); contrastive; static | HM | in progress | [#8](https://github.com/LucasPoncet/dygssl-bench/pull/8) | BCK-09 on INP-02 or INP-03 |
 | SSL-02 | `graph_mae` | GraphMAE (static); generative; static | | todo | |  |
 | SSL-03 | `bgrl` | BGRL (static); non_contrastive; static | | todo | |  |
 | SSL-04 | `node_jepa` | NodeJEPA (static); jepa; static | | todo | |  |
@@ -148,7 +148,7 @@ How to use: see docs/contributing.md, section A.8.
 | ID | Item | Description | Owner | Status | PR | Notes |
 |---|---|---|---|---|---|---|
 | AUG-01 | `activeness_edge_masking` | MaskDGNN: masks edges between low-activeness nodes | YF | in progress | | view of SSL-11 |
-| AUG-02 | `edge_dropping` | independently drop edges | HM | in progress | | view of SSL-01 |
-| AUG-03 | `feature_masking` | mask feature dimensions across nodes | HM | in progress | | view of SSL-01 |
+| AUG-02 | `edge_dropping` | independently drop edges | HM | in progress | [#8](https://github.com/LucasPoncet/dygssl-bench/pull/8) | view of SSL-01 |
+| AUG-03 | `feature_masking` | mask feature dimensions across nodes | HM | in progress | [#8](https://github.com/LucasPoncet/dygssl-bench/pull/8) | view of SSL-01 |
 
 Add further augmentation rows (prefix `AUG-`) as SSL objectives need them.
