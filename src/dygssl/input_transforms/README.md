@@ -1,7 +1,10 @@
 # input_transforms
 
 ## Role in the pipeline
-Transforms the whole input graph once, right after loading and before pretraining or evaluation (step "input transform" in `docs/architecture.md`). This is how static methods see a single snapshot and how temporal controls are run. Called by the scripts.
+`prepare_pretraining_graphs` applies the transform once after splitting the original chronology.
+Static views reduce train and validation separately, with no training context in validation.
+Temporal controls change only the training graph. Downstream tasks and their encoders always
+see the original chronology, never the transformed SSL inputs.
 
 ## Contract
 Protocol: `InputTransform` in `protocol.py`; registry: `INPUT_TRANSFORM_REGISTRY` in `src/dygssl/registry.py`.

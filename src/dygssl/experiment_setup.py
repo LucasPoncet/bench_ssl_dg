@@ -18,6 +18,7 @@ import dygssl.ssl_objectives  # noqa: F401  (registers the components)
 import dygssl.tasks  # noqa: F401  (registers the components)
 from dygssl.dynamic_graph import DynamicGraph
 from dygssl.registry import DATASET_REGISTRY, INPUT_TRANSFORM_REGISTRY, Registry
+from dygssl.temporal_split import TemporalSplit
 
 
 def build_component(
@@ -38,27 +39,48 @@ def build_component(
     return registry.get(name)(**arguments, **extra_arguments)
 
 
-def load_input_graph(
-    dataset_config: DictConfig,
-    input_transform_config: DictConfig | None,
-    data_root: str,
-    generator: torch.Generator,
-) -> DynamicGraph:
-    """Load the dataset and apply the input transform (if any).
+def load_input_graph(dataset_config: DictConfig, data_root: str) -> DynamicGraph:
+    """Load the original chronology for splitting and downstream evaluation.
 
     Args:
         dataset_config: Dataset config (`name` + constructor arguments).
-        input_transform_config: Input transform config, or None to use the graph as loaded.
         data_root: Root folder of the datasets.
-        generator: Source of the transform's randomness.
 
     Returns:
-        The input graph, on CPU.
+        The untransformed graph, on CPU.
     """
-    graph = build_component(DATASET_REGISTRY, dataset_config).load(Path(data_root))
-    if input_transform_config is None:
-        return graph
-    return build_component(INPUT_TRANSFORM_REGISTRY, input_transform_config)(graph, generator)
+    return build_component(DATASET_REGISTRY, dataset_config).load(Path(data_root))
+
+
+def prepare_pretraining_graphs(
+    graph: DynamicGraph,
+    split: TemporalSplit,
+    input_transform_config: DictConfig,
+    validation_context_snapshots: int,
+    generator: torch.Generator,
+) -> tuple[DynamicGraph, DynamicGraph]:
+    """Build SSL inputs without changing the periods or exposing the test set.
+
+    Args:
+        graph: Original chronological graph.
+        split: Periods computed on the original graph.
+        input_transform_config: Transform applied once, before the epoch loop.
+        validation_context_snapshots: Training history for temporal validation only.
+        generator: Source of randomness for the transform.
+
+    Returns:
+        The training and validation graphs. Static views collapse each period separately;
+        temporal controls change only the training input.
+    """
+    transform = build_component(INPUT_TRANSFORM_REGISTRY, input_transform_config)
+    training_graph = transform(graph.up_to(split.train_snapshot_indices[-1]), generator)
+    first_val, last_val = split.val_snapshot_indices[0], split.val_snapshot_indices[-1]
+    if input_transform_config.name in ("last_snapshot", "aggregated_snapshot"):
+        validation_graph = transform(slice_snapshots(graph, first_val, last_val), generator)
+    else:
+        start = max(0, first_val - validation_context_snapshots)
+        validation_graph = slice_snapshots(graph, start, last_val)
+    return training_graph, validation_graph
 
 
 def slice_snapshots(graph: DynamicGraph, first_index: int, last_index: int) -> DynamicGraph:
