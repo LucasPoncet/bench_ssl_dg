@@ -39,9 +39,9 @@ def evaluate_embeddings(config: DictConfig) -> None:
     generator = torch.Generator().manual_seed(config.seed)
     pretraining_run = Path(config.pretraining_run)
     pretraining_config = OmegaConf.load(pretraining_run / "config.yaml")
-    graph = load_input_graph(
-        pretraining_config.dataset, pretraining_config.input_transform, config.data_root, generator
-    ).to(torch.device(config.device))
+    graph = load_input_graph(pretraining_config.dataset, config.data_root).to(
+        torch.device(config.device)
+    )
     backbone_config = OmegaConf.merge(pretraining_config.backbone, config.backbone_overrides)
     backbone = build_component(BACKBONE_REGISTRY, backbone_config, num_features=graph.num_features)
     backbone.load_state_dict(

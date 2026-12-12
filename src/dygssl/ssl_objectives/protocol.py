@@ -23,7 +23,7 @@ class SSLMethodTaxonomy:
     """
 
     family: Literal["contrastive", "non_contrastive", "generative", "jepa"]
-    native_graph_type: Literal["discrete_time", "continuous_time", "both"]
+    native_graph_type: Literal["static", "discrete_time", "continuous_time", "both"]
     view_or_target_construction: str
     collapse_prevention: str
     paper: str

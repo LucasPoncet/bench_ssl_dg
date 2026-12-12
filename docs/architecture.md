@@ -19,9 +19,9 @@ the evaluation code.
 
 ```mermaid
 flowchart TD
-    dataset["Dataset<br/><code>datasets/</code>"] --> input_transform["Input transform<br/><code>input_transforms/</code>"]
-    input_transform --> temporal_split["Temporal split<br/><code>temporal_split.py</code>"]
-    temporal_split --> pretraining["SSL pretraining<br/><code>training/pretraining_loop.py</code><br/>backbone (<code>backbones/</code>)<br/>+ augmentations (<code>augmentations/</code>)<br/>+ objective (<code>ssl_objectives/</code>)<br/>diagnostics logged (<code>diagnostics/</code>)"]
+    dataset["Dataset<br/><code>datasets/</code>"] --> temporal_split["Temporal split<br/><code>temporal_split.py</code>"]
+    temporal_split --> input_transform["SSL input transform<br/><code>input_transforms/</code>"]
+    input_transform --> pretraining["SSL pretraining<br/><code>training/pretraining_loop.py</code><br/>backbone (<code>backbones/</code>)<br/>+ augmentations (<code>augmentations/</code>)<br/>+ objective (<code>ssl_objectives/</code>)<br/>diagnostics logged (<code>diagnostics/</code>)"]
     pretraining --> checkpoint["Checkpoint in run folder<br/><code>run_tracking/run_folder.py</code>"]
     checkpoint --> task_examples["Task builds examples<br/><code>tasks/</code>"]
     temporal_split --> task_examples
@@ -121,9 +121,13 @@ A plug-in point is where the benchmark compares interchangeable components.
 
 ## 8. Static vs dynamic, and what comes later
 
-- A **static SSL baseline** (GRACE, GraphMAE, BGRL, NodeJEPA, PatchJEPA) is a static backbone plus a
-  static objective, run on a `last_snapshot` or `aggregated_snapshot` input transform. No special
-  code path: it is the same pipeline with a different input transform.
+- Split the original chronology before transforming the SSL inputs. Temporal controls shuffle
+  or shorten only the training history. Temporal validation keeps its chronological context.
+- A **static SSL baseline** (GRACE, GraphMAE, BGRL, NodeJEPA, PatchJEPA) uses a static backbone
+  and objective. `last_snapshot` or `aggregated_snapshot` reduces each of train and validation
+  independently to a one-snapshot `DynamicGraph`, without training context in validation.
+- Downstream evaluation always uses the original graph and split. Static backbones encode each
+  snapshot independently, so every baseline is scored on the same `t` to `t+1` examples.
 - **Continuous-time graphs come later** (A6). For now, continuous-time methods (DySubC, DDGCL,
   CLDG, DyG2Vec, ...) are run on snapshots. Supporting event streams means adding a
   `TemporalEventGraph` type and a converter, then extending the Protocols; this **will** change

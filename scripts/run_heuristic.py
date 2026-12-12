@@ -29,7 +29,7 @@ def run_heuristic(config: DictConfig) -> None:
     start_time = datetime.now()
     set_global_seed(config.seed)
     generator = torch.Generator().manual_seed(config.seed)
-    graph = load_input_graph(config.dataset, None, config.data_root, generator)
+    graph = load_input_graph(config.dataset, config.data_root)
     task = build_component(TASK_REGISTRY, config.task)
     heuristic = build_component(HEURISTIC_REGISTRY, config.heuristic)
     split = split_snapshots_by_period(len(graph.snapshots), **config.split)

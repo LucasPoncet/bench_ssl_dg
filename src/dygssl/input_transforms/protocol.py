@@ -1,4 +1,4 @@
-"""Protocol for input transforms, applied once to the whole input graph."""
+"""Protocol for input transforms, applied once per SSL input after splitting."""
 
 from typing import Protocol
 
@@ -8,7 +8,7 @@ from dygssl.dynamic_graph import DynamicGraph
 
 
 class InputTransform(Protocol):
-    """Transforms the whole input graph once, before pretraining or evaluation.
+    """Transform the supplied period once before SSL pretraining.
 
     Examples: `last_snapshot`, `aggregated_snapshot`, `temporal_shuffle`, `context_window`.
 
@@ -22,7 +22,7 @@ class InputTransform(Protocol):
         """Return the transformed graph.
 
         Args:
-            graph: Input graph; not modified.
+            graph: One permitted SSL period; not modified.
             generator: Source of all randomness.
 
         Returns:
