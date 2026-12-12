@@ -44,6 +44,7 @@ Does not go here:
 |---|---|---|
 | `feature_only_mlp` | - | ignores edges |
 | `per_snapshot_gcn` | - | static GNN applied to each snapshot independently |
+| `grace` | GRACE (Zhu et al., 2020) | independent two-layer GCN per snapshot, hidden width `2 * embedding_dim`, shared ReLU or PReLU after both layers |
 | `delos` | DELOS (OPIS team, in preparation) | inner encoder + DELOS predictor; `output: forecast` (t+1) or `encoder` |
 | `stdgl` | STDGL (Liu et al., WSDM 2024) | shift + consistency temporal-aware encoders (local GCN recurrence + global edge convolution); `output: shift` (STDGL-s), `consistency` or `both` |
 | `mask_dgnn` | MaskDGNN (He et al., IJCAI 2025) | 2-layer linear GCN per snapshot + frequency-enhancing layer (FFT filter over the last `window_size` snapshots) |

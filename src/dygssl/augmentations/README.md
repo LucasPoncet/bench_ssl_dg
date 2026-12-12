@@ -37,3 +37,5 @@ Does not go here:
 | Registry name | Source (paper, venue, year) | Notes |
 |---|---|---|
 | `activeness_edge_masking` | MaskDGNN (He et al., IJCAI 2025) | masks edges between low-activeness nodes (neighbourhood change + PageRank); used by `mask_dgnn` |
+| `edge_dropping` | GRACE (Zhu et al., 2020), Eq. 3 | removes stored directions independently and keeps edge weights aligned |
+| `feature_masking` | GRACE (Zhu et al., 2020), Eq. 4 | zeros entire feature columns across all nodes |

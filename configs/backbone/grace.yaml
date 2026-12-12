@@ -1,0 +1,3 @@
+name: grace
+embedding_dim: 128
+activation: relu  # relu | prelu

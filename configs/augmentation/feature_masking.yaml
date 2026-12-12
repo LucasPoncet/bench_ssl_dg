@@ -1,0 +1,2 @@
+name: feature_masking
+mask_rate: 0.3
