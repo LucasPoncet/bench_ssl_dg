@@ -71,7 +71,12 @@ def prepare_pretraining_graphs(
     Returns:
         The training and validation graphs. Static views collapse each period separately;
         temporal controls change only the training input.
+
+    Raises:
+        ValueError: If a negative context would drop validation snapshots.
     """
+    if validation_context_snapshots < 0:
+        raise ValueError("validation_context_snapshots must be non-negative.")
     transform = build_component(INPUT_TRANSFORM_REGISTRY, input_transform_config)
     training_graph = transform(graph.up_to(split.train_snapshot_indices[-1]), generator)
     first_val, last_val = split.val_snapshot_indices[0], split.val_snapshot_indices[-1]

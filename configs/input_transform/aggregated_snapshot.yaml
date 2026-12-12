@@ -1,0 +1,3 @@
+name: aggregated_snapshot
+edge_aggregation: binary  # binary | count | sum | mean
+feature_aggregation: mean_active  # mean_active | mean | sum | max | last_active
