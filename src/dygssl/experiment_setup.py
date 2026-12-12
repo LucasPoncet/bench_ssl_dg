@@ -78,8 +78,9 @@ def prepare_pretraining_graphs(
     if input_transform_config.name in ("last_snapshot", "aggregated_snapshot"):
         validation_graph = transform(slice_snapshots(graph, first_val, last_val), generator)
     else:
-        start = max(0, first_val - validation_context_snapshots)
-        validation_graph = slice_snapshots(graph, start, last_val)
+        # Do not reintroduce history excluded by a training window during model selection.
+        context = min(validation_context_snapshots, len(training_graph.snapshots))
+        validation_graph = slice_snapshots(graph, first_val - context, last_val)
     return training_graph, validation_graph
 
 
