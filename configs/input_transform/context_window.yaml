@@ -1,0 +1,2 @@
+name: context_window
+k: 5  # maximum number of training snapshots, not a sliding inference window

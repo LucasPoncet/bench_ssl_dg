@@ -43,5 +43,21 @@ Does not go here:
 | `identity` | - | returns the graph unchanged |
 | `last_snapshot` | - | keeps only the last snapshot (static baselines) |
 | `aggregated_snapshot` | - | merges all snapshots into one (static baselines) |
-| `temporal_shuffle` | - | control: destroys temporal order |
-| `context_window` | - | keeps the last `k` snapshots |
+| `temporal_shuffle` | - | one seeded permutation of the training snapshots, fixed across epochs |
+| `context_window` | - | last `k` training snapshots (default 5), not a rolling inference window |
+
+## Aggregating a period
+
+`aggregated_snapshot` preserves node IDs and edge direction. It takes the union of active nodes
+and drops labels and forecasting targets. The two reductions can be selected independently:
+
+- `input_transform.edge_aggregation=binary` (default) deduplicates edges without weights.
+  `count` counts stored occurrences. `sum` and `mean` reduce their weights, using one for
+  unweighted occurrences. Missing edges do not contribute to the mean.
+- `input_transform.feature_aggregation=mean_active` (default) averages active observations
+  per node. `mean` divides their sum by the full period length, counting absences as zeros.
+  `sum`, `max` and `last_active` use active observations only. Only `last_active` depends on
+  temporal order. Nodes never active in the period receive zeros.
+
+For `context_window`, choose `k` large enough for the objective (e.g. DELOS needs at least
+`history_size + num_preds` snapshots). Validation never borrows more than `k` training snapshots.
