@@ -1,0 +1,18 @@
+# @package _global_
+# uv run python scripts/pretrain_ssl.py +experiment=pretrain_grace_mooc
+# Override with input_transform=last_snapshot for the single-bin baseline.
+defaults:
+  - override /dataset: mooc
+  - override /input_transform: aggregated_snapshot
+  - override /backbone: grace
+  - override /ssl_objective: grace
+  - override /split: fractions_70_10_20
+
+experiment_name: grace_mooc
+device: cuda
+ssl_objective:
+  batch_size: 512
+training:
+  num_epochs: 200
+  steps_per_epoch: 1  # one pair of views and one optimizer update (Algorithm 1)
+  validation_context_snapshots: 0

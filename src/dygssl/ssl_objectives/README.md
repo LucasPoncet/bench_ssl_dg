@@ -48,7 +48,7 @@ Does not go here:
 ## Catalog
 | Registry name | Source (paper, venue, year) | Notes |
 |---|---|---|
-| `grace` | GRACE, static method. TODO: add citation | contrastive; static; run on `last_snapshot` / `aggregated_snapshot` |
+| `grace` | [GRACE](https://arxiv.org/abs/2006.04131v2) (Zhu et al., ICML GRL+ 2020) | contrastive; static; native `grace` backbone on `last_snapshot` or `aggregated_snapshot` |
 | `graph_mae` | GraphMAE, static method. TODO: add citation | generative; static |
 | `bgrl` | BGRL, static method. TODO: add citation | non_contrastive; static |
 | `node_jepa` | NodeJEPA, static method. TODO: add citation | jepa; static |
@@ -69,3 +69,15 @@ Does not go here:
 | `world_as_graph` | World-as-Graph, 2026 | optional, later; jepa |
 | `dgcn` | DGCN (Gao et al.), IEEE TCYB 2023 | contrastive; discrete_time; DGI on each snapshot (feature-shuffled negatives, discriminator shared over time); `compatible_backbones = ("dgcn",)` |
 | `delos` | DELOS (OPIS team, in preparation) | jepa; discrete_time; `compatible_backbones = ("delos",)` |
+
+## GRACE on MOOC
+
+Run `uv run python scripts/pretrain_ssl.py +experiment=pretrain_grace_mooc_smoke device=cpu`
+for the aggregated view, or append `input_transform=last_snapshot` for the final training bin.
+Use `+experiment=pretrain_grace_mooc` for the full preset. Both use the reference Cora
+hyperparameters as a starting point, not a tuned MOOC configuration. The four corruption
+rates are set under `ssl_objective` because each view has its own pair.
+
+`ssl_objective.batch_size` limits the number of anchors scored at once, not the negatives.
+Zero computes the full loss. Probe either checkpoint on the original chronology with
+`uv run python scripts/evaluate_embeddings.py +experiment=probe_dropout pretraining_run=<folder> experiment_name=grace_mooc device=cpu`.
